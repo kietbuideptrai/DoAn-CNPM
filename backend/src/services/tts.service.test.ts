@@ -4,7 +4,10 @@ import {
   buildCacheKey,
   buildSsml,
   escapeSsml,
+  getGoogleTtsLanguage,
   getTtsLocale,
+  getTtsProvider,
+  splitTextForGoogleTts,
 } from "./tts.service";
 
 describe("cloud TTS service", () => {
@@ -30,12 +33,45 @@ describe("cloud TTS service", () => {
     assert.match(ssml, /<voice xml:lang="vi-VN">Xin chào &amp; tạm biệt<\/voice>/u);
   });
 
-  it("uses a stable cache key including region, language, slug and text", () => {
-    const first = buildCacheKey("tank-001", "vi", "Nội dung", "southeastasia");
-    const second = buildCacheKey("tank-001", "vi", "Nội dung", "southeastasia");
+  it("uses a stable cache key including provider, language, slug and text", () => {
+    const first = buildCacheKey("tank-001", "vi", "Nội dung", "google");
+    const second = buildCacheKey("tank-001", "vi", "Nội dung", "google");
 
     assert.equal(first, second);
-    assert.notEqual(first, buildCacheKey("tank-001", "en", "Nội dung", "southeastasia"));
-    assert.notEqual(first, buildCacheKey("tank-001", "vi", "Khác", "southeastasia"));
+    assert.notEqual(first, buildCacheKey("tank-001", "en", "Nội dung", "google"));
+    assert.notEqual(first, buildCacheKey("tank-001", "vi", "Khác", "google"));
+    assert.notEqual(first, buildCacheKey("tank-001", "vi", "Nội dung", "azure"));
+  });
+
+  it("defaults to the no-key Google provider and maps its language codes", () => {
+    const previousProvider = process.env.TTS_PROVIDER;
+    delete process.env.TTS_PROVIDER;
+
+    assert.equal(getTtsProvider(), "google");
+    assert.equal(getGoogleTtsLanguage("vi"), "vi");
+    assert.equal(getGoogleTtsLanguage("en"), "en");
+    assert.equal(getGoogleTtsLanguage("zh"), "zh-CN");
+    assert.equal(getGoogleTtsLanguage("ja"), "ja");
+    assert.equal(getGoogleTtsLanguage("ko"), "ko");
+
+    if (previousProvider === undefined) {
+      delete process.env.TTS_PROVIDER;
+    } else {
+      process.env.TTS_PROVIDER = previousProvider;
+    }
+  });
+
+  it("splits long narration into Google-safe chunks without losing words", () => {
+    const longSentence = "A".repeat(250);
+    const chunks = splitTextForGoogleTts(
+      `Câu một. Câu hai. ${longSentence}`,
+      100,
+    );
+
+    assert.ok(chunks.length >= 3);
+    assert.ok(chunks.every((chunk) => chunk.length <= 100));
+    assert.ok(chunks.some((chunk) => chunk.includes("Câu một.")));
+    assert.ok(chunks.some((chunk) => chunk.includes("Câu hai.")));
+    assert.equal(chunks.join("").includes(longSentence), true);
   });
 });

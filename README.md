@@ -123,8 +123,9 @@ bị được ghi `Blocked`, không đánh pass giả.
 
 - **Backend:** Render hoặc Railway, root directory `backend`; biến môi trường
   `DATABASE_URL`, `ADMIN_JWT_SECRET`, `CORS_ORIGINS`, `NODE_ENV=production`,
-  `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` lấy từ secret store. Không dùng anon
-  key ở server. Hai biến Azure là tùy chọn để fallback cloud TTS.
+  lấy từ secret store. Không dùng anon key ở server. Cloud TTS fallback mặc định
+  dùng Google Translate TTS proxy, không cần key/thẻ; có thể đổi sang Azure qua
+  `TTS_PROVIDER=azure`, `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`.
 - **Web:** Vercel, root directory `web`; biến `VITE_API_URL`, `VITE_PUBLIC_URL`,
   `VITE_DEMO_MODE=false`.
 - **Database:** Supabase non-production; chạy `npm run setup:supabase` một lần,

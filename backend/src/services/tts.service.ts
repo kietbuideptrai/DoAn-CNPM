@@ -13,12 +13,23 @@ const languageLocales: Record<Language, string> = {
   ko: "ko-KR",
 };
 
+const googleLanguages: Record<Language, string> = {
+  vi: "vi",
+  en: "en",
+  zh: "zh-CN",
+  ja: "ja",
+  ko: "ko",
+};
+
 const CACHE_TTL_MS = 60 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 100;
 const MAX_TEXT_LENGTH = 5_000;
 const REQUEST_TIMEOUT_MS = 15_000;
+const GOOGLE_CHUNK_LENGTH = 180;
 
-interface TtsConfig {
+export type TtsProvider = "google" | "azure";
+
+interface AzureConfig {
   key: string;
   region: string;
 }
@@ -38,7 +49,17 @@ export function getTtsLocale(language: Language): string {
   return languageLocales[language];
 }
 
-function readConfig(): TtsConfig | null {
+export function getGoogleTtsLanguage(language: Language): string {
+  return googleLanguages[language];
+}
+
+export function getTtsProvider(): TtsProvider {
+  return process.env.TTS_PROVIDER?.trim().toLowerCase() === "azure"
+    ? "azure"
+    : "google";
+}
+
+function readAzureConfig(): AzureConfig | null {
   const key = process.env.AZURE_SPEECH_KEY?.trim();
   const region = process.env.AZURE_SPEECH_REGION?.trim().toLowerCase();
   if (!key || !region || !/^[a-z0-9-]+$/u.test(region)) {
@@ -48,7 +69,7 @@ function readConfig(): TtsConfig | null {
 }
 
 export function isCloudTtsConfigured(): boolean {
-  return readConfig() !== null;
+  return getTtsProvider() === "google" || readAzureConfig() !== null;
 }
 
 export function escapeSsml(value: string): string {
@@ -73,9 +94,63 @@ export function buildCacheKey(
   slug: string,
   language: Language,
   text: string,
-  region: string,
+  providerKey: string,
 ): string {
-  return `${region}:${language}:${slug}:${Buffer.from(text).toString("base64url")}`;
+  return `${providerKey}:${language}:${slug}:${Buffer.from(text).toString("base64url")}`;
+}
+
+export function splitTextForGoogleTts(
+  text: string,
+  maxLength = GOOGLE_CHUNK_LENGTH,
+): string[] {
+  const sentences = text
+    .split(/(?<=[.!?。！？])\s*|\n+/u)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+
+  const chunks: string[] = [];
+  let current = "";
+
+  const pushCurrent = () => {
+    if (current) {
+      chunks.push(current);
+      current = "";
+    }
+  };
+
+  const appendWord = (word: string) => {
+    const separator = current ? " " : "";
+    if (current.length + separator.length + word.length > maxLength) {
+      pushCurrent();
+      current = word;
+      return;
+    }
+    current += separator + word;
+  };
+
+  for (const sentence of sentences) {
+    for (const word of sentence.split(/\s+/u).filter(Boolean)) {
+      if (word.length <= maxLength) {
+        appendWord(word);
+        continue;
+      }
+
+      // A single token longer than the limit (e.g. a long identifier) is
+      // hard-split without adding separators so the spoken text stays intact.
+      pushCurrent();
+      const characters = Array.from(word);
+      for (let index = 0; index < characters.length; index += maxLength) {
+        const part = characters.slice(index, index + maxLength).join("");
+        current += part;
+        if (current.length >= maxLength) {
+          pushCurrent();
+        }
+      }
+    }
+  }
+
+  pushCurrent();
+  return chunks;
 }
 
 function readCache(key: string): Buffer | null {
@@ -100,33 +175,50 @@ function writeCache(key: string, audio: Buffer): void {
   audioCache.set(key, { audio, expiresAt: Date.now() + CACHE_TTL_MS });
 }
 
-export async function synthesizeArtifactNarration(
-  slug: string,
+async function synthesizeWithGoogle(
+  text: string,
   language: Language,
 ): Promise<Buffer> {
-  const config = readConfig();
-  if (!config) {
-    throw new HttpError(
-      503,
-      "Dịch vụ giọng đọc đám mây chưa được cấu hình.",
-    );
+  const chunks = splitTextForGoogleTts(text);
+  const audioParts: Buffer[] = [];
+
+  for (const chunk of chunks) {
+    const url = new URL("https://translate.google.com/translate_tts");
+    url.searchParams.set("ie", "UTF-8");
+    url.searchParams.set("client", "tw-ob");
+    url.searchParams.set("tl", getGoogleTtsLanguage(language));
+    url.searchParams.set("q", chunk);
+
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        headers: { "User-Agent": "artifact-guide-tts" },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+    } catch {
+      throw new HttpError(502, "Không thể kết nối dịch vụ giọng đọc đám mây.");
+    }
+
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!response.ok || !contentType.startsWith("audio/")) {
+      throw new HttpError(502, "Dịch vụ giọng đọc đám mây không khả dụng.");
+    }
+
+    const audio = Buffer.from(await response.arrayBuffer());
+    if (audio.length === 0) {
+      throw new HttpError(502, "Dịch vụ giọng đọc không trả về âm thanh.");
+    }
+    audioParts.push(audio);
   }
 
-  const artifact = await getArtifactBySlug(slug, language);
-  const content = artifact?.translation?.content?.trim() ?? "";
-  if (!content) {
-    throw new HttpError(404, "Không có thuyết minh cho ngôn ngữ này.");
-  }
-  if (content.length > MAX_TEXT_LENGTH) {
-    throw new HttpError(413, "Nội dung thuyết minh quá dài để đọc.");
-  }
+  return Buffer.concat(audioParts);
+}
 
-  const cacheKey = buildCacheKey(slug, language, content, config.region);
-  const cachedAudio = readCache(cacheKey);
-  if (cachedAudio) {
-    return cachedAudio;
-  }
-
+async function synthesizeWithAzure(
+  text: string,
+  language: Language,
+  config: AzureConfig,
+): Promise<Buffer> {
   let response: Response;
   try {
     response = await fetch(
@@ -139,7 +231,7 @@ export async function synthesizeArtifactNarration(
           "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
           "User-Agent": "artifact-guide-tts",
         },
-        body: buildSsml(content, language),
+        body: buildSsml(text, language),
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       },
     );
@@ -155,6 +247,42 @@ export async function synthesizeArtifactNarration(
   if (audio.length === 0) {
     throw new HttpError(502, "Dịch vụ giọng đọc không trả về âm thanh.");
   }
+  return audio;
+}
+
+export async function synthesizeArtifactNarration(
+  slug: string,
+  language: Language,
+): Promise<Buffer> {
+  const provider = getTtsProvider();
+  const azureConfig = provider === "azure" ? readAzureConfig() : null;
+  if (provider === "azure" && !azureConfig) {
+    throw new HttpError(
+      503,
+      "Dịch vụ giọng đọc Azure chưa được cấu hình.",
+    );
+  }
+
+  const artifact = await getArtifactBySlug(slug, language);
+  const content = artifact?.translation?.content?.trim() ?? "";
+  if (!content) {
+    throw new HttpError(404, "Không có thuyết minh cho ngôn ngữ này.");
+  }
+  if (content.length > MAX_TEXT_LENGTH) {
+    throw new HttpError(413, "Nội dung thuyết minh quá dài để đọc.");
+  }
+
+  const providerKey = azureConfig?.region ?? "google";
+  const cacheKey = buildCacheKey(slug, language, content, providerKey);
+  const cachedAudio = readCache(cacheKey);
+  if (cachedAudio) {
+    return cachedAudio;
+  }
+
+  const audio =
+    provider === "azure" && azureConfig
+      ? await synthesizeWithAzure(content, language, azureConfig)
+      : await synthesizeWithGoogle(content, language);
 
   writeCache(cacheKey, audio);
   return audio;

@@ -73,7 +73,7 @@ Mobile React Native ──┘
 | Mobile | React Native, Expo, TypeScript | Dùng chung hệ sinh thái React, tích hợp camera/QR và chạy thử với Expo Go. |
 | Backend | Node.js, Express, TypeScript | Cung cấp REST API cho hai client. |
 | Cơ sở dữ liệu | PostgreSQL/Supabase | Lưu hiện vật và các bản dịch theo ngôn ngữ. |
-| TTS | Web Speech API và `expo-speech` | Dùng giọng đọc có sẵn trên trình duyệt/thiết bị, không cần máy chủ tạo audio; voice tùy nền tảng. |
+| TTS | Web Speech API, `expo-speech`, fallback cloud qua backend | Ưu tiên giọng đọc có sẵn trên trình duyệt/thiết bị; khi không có voice, web gọi `/api/tts/:slug` để lấy audio đám mây (mặc định Google Translate TTS proxy, không cần key/thẻ). |
 
 Nêu đây là lựa chọn phù hợp phạm vi đồ án; không cần microservices, Kubernetes hay dịch thuật AI cho MVP.
 
@@ -185,7 +185,7 @@ Nêu kết quả đúng theo báo cáo QA (cập nhật 29/11/2026):
 
 ### TTS hoạt động ra sao? Có cần internet không?
 
-“Web dùng Speech Synthesis của trình duyệt, mobile dùng thư viện TTS của Expo/React Native; giọng đọc dựa trên voice có sẵn của thiết bị. Vì vậy chất lượng và khả năng hỗ trợ ngôn ngữ phụ thuộc trình duyệt, hệ điều hành và gói voice cài đặt. Nội dung chữ vẫn có khi voice không khả dụng. Không tự phát âm thanh khi mở trang.”
+“Web dùng Speech Synthesis của trình duyệt, mobile dùng thư viện TTS của Expo/React Native; giọng đọc dựa trên voice có sẵn của thiết bị. Nếu thiết bị không có voice phù hợp, web gọi backend để lấy audio đám mây đã cache; luồng này cần internet. Vì vậy chất lượng và khả năng hỗ trợ ngôn ngữ phụ thuộc trình duyệt, hệ điều hành và gói voice cài đặt. Nội dung chữ vẫn có khi cả hai nguồn âm thanh đều không khả dụng. Không tự phát âm thanh khi mở trang.”
 
 ### Vì sao không dùng dịch máy trực tiếp hoặc audio thu sẵn?
 
@@ -291,7 +291,7 @@ Nêu kết quả đúng theo báo cáo QA (cập nhật 29/11/2026):
 
 ### TTS có dùng đúng ngôn ngữ không?
 
-“Ứng dụng ánh xạ mã dữ liệu sang locale TTS: `vi-VN`, `en-US`, `zh-CN`, `ja-JP`, `ko-KR`. Khi fallback hiển thị tiếng Anh, TTS phải dùng bản dịch thực tế đang hiện và `en-US`, không dùng lựa chọn gốc của người dùng. Nếu không tìm thấy voice phù hợp, UI báo đúng trạng thái thay vì tự đọc bằng ngôn ngữ khác.”
+“Ứng dụng ánh xạ mã dữ liệu sang locale TTS: `vi-VN`, `en-US`, `zh-CN`, `ja-JP`, `ko-KR`. Khi fallback hiển thị tiếng Anh, TTS phải dùng bản dịch thực tế đang hiện và `en-US`, không dùng lựa chọn gốc của người dùng. Nếu không tìm thấy voice phù hợp, web thử audio đám mây cùng ngôn ngữ; nếu vẫn thất bại, UI báo đúng trạng thái thay vì tự đọc bằng ngôn ngữ khác.”
 
 ### State ngôn ngữ được lưu thế nào?
 
