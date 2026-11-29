@@ -16,7 +16,7 @@ describe("local web demo data", () => {
 
     expect(isDemoMode()).toBe(true);
     const artifacts = await getArtifacts("ja");
-    expect(artifacts).toHaveLength(8);
+    expect(artifacts).toHaveLength(25);
     expect(artifacts[0].title).toBe("A-1スカイレイダー攻撃機");
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -63,20 +63,22 @@ describe("local web demo data", () => {
   });
 
   it.each(supportedLanguages)(
-    "provides all eight artifacts in %s",
+    "provides all twenty-five entries in %s",
     async (language) => {
       vi.stubEnv("VITE_DEMO_MODE", "true");
 
       const artifacts = await getArtifacts(language);
+      const bySlug = Object.fromEntries(
+        artifacts.map((artifact) => [artifact.slug, artifact.image_url]),
+      );
 
-      expect(artifacts).toHaveLength(8);
+      expect(artifacts).toHaveLength(25);
       expect(artifacts.every((artifact) => artifact.title.length > 0)).toBe(true);
-      expect(
-        artifacts.every(
-          (artifact) =>
-            artifact.image_url === "/images/artifacts/museum-placeholder.svg",
-        ),
-      ).toBe(true);
+      expect(bySlug["blu-82"]).toContain("/uploads/Bai_bom_02_3_98211a131e.jpg");
+      expect(bySlug["m48-patton"]).toContain("/uploads/02a_Xe_tang_M48_b546f5e2ab.jpg");
+      expect(bySlug["uh-1-huey"]).toContain("medium_125a_May_bay_UH_1_H_so_125");
+      expect(bySlug["may-bay-a-37b"]).toContain("medium_96a_May_bay_A37_B");
+      expect(bySlug["a-1-skyraider"]).toBe("/images/artifacts/a-1-skyraider.jpg");
     },
   );
 

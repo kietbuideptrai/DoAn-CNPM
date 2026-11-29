@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, useLocation } from "react-router";
 import apiSamples from "../../../docs/api-samples.json";
 import type {
+  MuseumFloor,
   MuseumMapArtifact,
   MuseumMapData,
   MuseumZone,
@@ -40,9 +41,14 @@ function zone(
 ): MuseumZone {
   return {
     id,
+    floor_id: "all",
+    zone_number: 0,
     name,
     short_name,
     description: "",
+    title_vi: name,
+    title_en: name,
+    location_note: "",
     kind,
     x,
     y,
@@ -71,8 +77,20 @@ function artifact(
   };
 }
 
+const allFloor: MuseumFloor = {
+  id: "all",
+  name_vi: "Tất cả tầng",
+  name_en: "All floors",
+  flow_direction_vi: "",
+  flow_direction_en: "",
+  sort_order: 0,
+};
+
 function buildMapData(): MuseumMapData {
   return {
+    floors: [allFloor],
+    entrances: [],
+    facilities: [],
     zones: [
       zone("sanh", "Sảnh chính", "Sảnh", "lobby", 1, 390, 460, 220, 120),
       zone(
@@ -229,6 +247,13 @@ describe("public museum map page", () => {
       expect(svg.textContent).toContain(label);
     }
 
+    // Nhãn cửa vào phải nằm trong tường bao (y < 580), không chèn vào viền đen.
+    const doorLabel = [...svg.querySelectorAll("text")].find(
+      (node) => node.textContent === "Cửa vào",
+    );
+    expect(doorLabel).toBeTruthy();
+    expect(Number(doorLabel?.getAttribute("y"))).toBeLessThan(580);
+
     const pins = screen.getAllByRole("link", { name: /^Ghim \d+:/u });
     expect(pins).toHaveLength(8);
     expect(pins[0].getAttribute("aria-label")).toContain(
@@ -314,6 +339,76 @@ describe("public museum map page", () => {
         "/api/museum/map",
     );
     expect(mapRequests).toHaveLength(2);
+  });
+
+  it("switches floors and filters zones, pins, route and facilities", async () => {
+    mapData.floors = [
+      {
+        id: "ground_floor",
+        name_vi: "Tầng Trệt",
+        name_en: "Ground Floor",
+        flow_direction_vi: "",
+        flow_direction_en: "",
+        sort_order: 1,
+      },
+      {
+        id: "second_floor",
+        name_vi: "Lầu 2",
+        name_en: "Second Floor",
+        flow_direction_vi: "Theo mũi tên đỏ từ 1 -> 5",
+        flow_direction_en: "Follow the red arrows from 1 -> 5",
+        sort_order: 2,
+      },
+    ];
+    mapData.zones = [
+      zone("zone-10", "Thế giới ủng hộ", "Khu 10", "gallery", 10, 350, 180),
+      zone("zone-1", "Những sự thật lịch sử", "Khu 1", "gallery", 1, 650, 60),
+    ];
+    mapData.zones[0].floor_id = "ground_floor";
+    mapData.zones[0].zone_number = 10;
+    mapData.zones[1].floor_id = "second_floor";
+    mapData.zones[1].zone_number = 1;
+    mapData.artifacts = [
+      artifact("ho-chi-minh", "Bộ đồ ăn", "zone-10", 450, 260),
+    ];
+    mapData.entrances = [
+      {
+        id: "vo-van-tan",
+        type_vi: "Lối vào & Lối ra",
+        type_en: "Entrance & Exit",
+        street: "Đ. Võ Văn Tần",
+        nearby_vi: ["Quầy vé"],
+        nearby_en: ["Ticket booth"],
+        sort_order: 1,
+      },
+    ];
+    mapData.facilities = [
+      {
+        id: "second-wc",
+        floor_id: "second_floor",
+        name_vi: "Nhà vệ sinh",
+        name_en: "WC",
+        location_note_vi: "Góc trên bên trái",
+        location_note_en: "Top left",
+        sort_order: 1,
+      },
+    ];
+
+    renderMap();
+
+    expect(
+      await screen.findByRole("img", { name: /Sơ đồ bảo tàng - Tầng Trệt/u }),
+    ).toBeTruthy();
+    expect(
+      await screen.findAllByRole("link", { name: /^Ghim \d+:/u }),
+    ).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("tab", { name: "Lầu 2" }));
+
+    expect(screen.getByText(/Theo mũi tên đỏ từ 1 -> 5/u)).toBeTruthy();
+    expect(screen.getByText("Nhà vệ sinh")).toBeTruthy();
+    expect(screen.getByText(/Đ\. Võ Văn Tần/u)).toBeTruthy();
+    expect(screen.queryAllByRole("link", { name: /^Ghim \d+:/u })).toHaveLength(0);
   });
 
   it("notes artifacts that have no position on the map", async () => {

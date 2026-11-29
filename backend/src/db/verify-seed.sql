@@ -1,4 +1,4 @@
--- Read-only preflight report for the eight Ho Chi Minh Museum sample artifacts.
+-- Read-only preflight report for the sample artifacts and exhibition topics.
 -- Run only against an explicitly confirmed non-production database.
 WITH expected(slug) AS (
   VALUES
@@ -9,7 +9,8 @@ WITH expected(slug) AS (
     ('m48-patton'),
     ('may-chem'),
     ('phao-155mm'),
-    ('uh-1-huey')
+    ('uh-1-huey'),
+    ('chu-de-che-do-lao-tu'),    ('chu-de-dien-bien-phu-cauchetier'),    ('chu-de-goro-nakamura'),    ('chu-de-hau-qua-da-cam'),    ('chu-de-hoi-niem'),    ('chu-de-ishikawa-bunyo'),    ('chu-de-khat-vong-hoa-binh'),    ('chu-de-mien-bac-1965-felix-greene'),    ('chu-de-nhung-su-that-lich-su'),    ('chu-de-the-gioi-ung-ho'),    ('chu-de-toi-ac-chien-tranh')
 ),
 required_languages(language_code) AS (
   VALUES ('vi'), ('en'), ('zh'), ('ja'), ('ko')

@@ -1,4 +1,5 @@
 import { Link } from "expo-router";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -17,7 +18,11 @@ import {
   MUSEUM_MAP_HEIGHT,
   MUSEUM_MAP_WIDTH,
 } from "../../../../shared/demoMuseumMap";
-import type { MuseumMapData, MuseumZone } from "../../../../shared/types";
+import type {
+  Language,
+  MuseumMapData,
+  MuseumZone,
+} from "../../../../shared/types";
 import { EmptyState } from "@/components/EmptyState";
 import { useLanguage } from "@/context/LanguageContext";
 import { useMuseumMap } from "@/hooks/useMuseumMap";
@@ -76,11 +81,105 @@ function MapContent({ data }: { data: MuseumMapData }) {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const { t } = useTranslation();
+  const { language } = useLanguage();
   const { groups, items } = groupMapArtifacts(data);
+  const floors = [...data.floors].sort(
+    (first, second) => first.sort_order - second.sort_order,
+  );
+  const [activeFloorId, setActiveFloorId] = useState(floors[0]?.id ?? "");
+  const activeFloor =
+    floors.find((floor) => floor.id === activeFloorId) ?? floors[0];
+  const floorName = activeFloor
+    ? pick(activeFloor.name_vi, activeFloor.name_en, language)
+    : "";
+
+  const visibleZones = data.zones.filter(
+    (zone) => zone.floor_id === activeFloor?.id,
+  );
+  const visibleZoneIds = new Set(visibleZones.map((zone) => zone.id));
+  const visibleItems = items.filter(
+    ({ zone }) => zone === null || visibleZoneIds.has(zone.id),
+  );
+  const visibleGroups = groups.filter(
+    ({ zone }) => zone === null || visibleZoneIds.has(zone.id),
+  );
+  const facilities = data.facilities.filter(
+    (facility) => facility.floor_id === activeFloor?.id,
+  );
 
   return (
     <>
-      <MuseumDiagram zones={data.zones} items={items} />
+      {floors.length > 1 ? (
+        <ScrollView
+          horizontal
+          contentContainerStyle={styles.floorTabs}
+          showsHorizontalScrollIndicator={false}
+        >
+          {floors.map((floor) => {
+            const selected = floor.id === activeFloor?.id;
+            return (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                key={floor.id}
+                onPress={() => setActiveFloorId(floor.id)}
+                style={[styles.floorTab, selected && styles.floorTabActive]}
+              >
+                <Text
+                  style={[
+                    styles.floorTabText,
+                    selected && styles.floorTabTextActive,
+                  ]}
+                >
+                  {pick(floor.name_vi, floor.name_en, language)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
+
+      {activeFloor?.flow_direction_vi ? (
+        <Text style={styles.flow}>
+          {pick(
+            activeFloor.flow_direction_vi,
+            activeFloor.flow_direction_en,
+            language,
+          )}
+        </Text>
+      ) : null}
+
+      <MuseumDiagram
+        zones={visibleZones}
+        items={visibleItems}
+        floorName={floorName}
+      />
+
+      {data.entrances.length > 0 ? (
+        <View style={styles.infoBlock}>
+          <Text accessibilityRole="header" style={styles.infoTitle}>
+            {t("mapEntrances")}
+          </Text>
+          {data.entrances.map((entrance) => (
+            <Text key={entrance.id} style={styles.infoRow}>
+              {`${pick(entrance.type_vi, entrance.type_en, language)} — ${entrance.street}\n${pick(entrance.nearby_vi.join(", "), entrance.nearby_en.join(", "), language)}`}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+
+      {facilities.length > 0 ? (
+        <View style={styles.infoBlock}>
+          <Text accessibilityRole="header" style={styles.infoTitle}>
+            {t("mapFacilities")} — {floorName}
+          </Text>
+          {facilities.map((facility) => (
+            <Text key={facility.id} style={styles.infoRow}>
+              {`${pick(facility.name_vi, facility.name_en, language)} — ${pick(facility.location_note_vi, facility.location_note_en, language)}`}
+            </Text>
+          ))}
+        </View>
+      ) : null}
 
       {data.unplaced_artifacts && data.unplaced_artifacts.length > 0 ? (
         <Text accessibilityLiveRegion="polite" style={styles.unplacedNote}>
@@ -95,11 +194,15 @@ function MapContent({ data }: { data: MuseumMapData }) {
         {t("mapArtifactsByZone")}
       </Text>
 
-      {groups.length === 0 ? (
+      {visibleGroups.length === 0 ? (
         <EmptyState title={t("map")} message={t("mapNoArtifacts")} />
       ) : (
-        groups.map((group) => (
-          <ZoneArtifactGroup group={group} key={zoneGroupKey(group)} />
+        visibleGroups.map((group) => (
+          <ZoneArtifactGroup
+            group={group}
+            language={language}
+            key={zoneGroupKey(group)}
+          />
         ))
       )}
     </>
@@ -109,9 +212,11 @@ function MapContent({ data }: { data: MuseumMapData }) {
 function MuseumDiagram({
   zones,
   items,
+  floorName,
 }: {
   zones: MuseumZone[];
   items: NumberedMapArtifact[];
+  floorName?: string;
 }) {
   const { colors } = useTheme();
   const styles = createStyles(colors);
@@ -121,7 +226,10 @@ function MuseumDiagram({
     .sort((first, second) => first.sort_order - second.sort_order);
 
   return (
-    <View accessibilityLabel={t("map")} style={styles.mapFrame}>
+    <View
+      accessibilityLabel={`${t("map")}${floorName ? ` — ${floorName}` : ""}`}
+      style={styles.mapFrame}
+    >
       {sortedZones.map((zone) => (
         <View
           key={zone.id}
@@ -181,15 +289,27 @@ function MuseumDiagram({
   );
 }
 
-function ZoneArtifactGroup({ group }: { group: MapArtifactGroup }) {
+function ZoneArtifactGroup({
+  group,
+  language,
+}: {
+  group: MapArtifactGroup;
+  language: Language;
+}) {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const { t } = useTranslation();
+  const zone = group.zone;
+  const heading = zone
+    ? zone.zone_number > 0
+      ? `Khu ${zone.zone_number}: ${pick(zone.title_vi, zone.title_en, language)}`
+      : pick(zone.title_vi || zone.name, zone.title_en, language)
+    : group.title;
 
   return (
     <View style={styles.group}>
       <Text accessibilityRole="header" style={styles.groupTitle}>
-        {group.title}
+        {heading}
       </Text>
       {group.items.map(({ artifact, number }) => (
         <Link
@@ -237,6 +357,14 @@ function asPercent(value: number, total: number): string {
   return `${(value / total) * 100}%`;
 }
 
+function pick(
+  vietnamese: string,
+  english: string,
+  language: string,
+): string {
+  return language === "vi" || english.length === 0 ? vietnamese : english;
+}
+
 function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
   return StyleSheet.create({
     content: {
@@ -249,6 +377,53 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       color: colors.muted,
       fontSize: 14,
       lineHeight: 21,
+    },
+    floorTabs: {
+      gap: 8,
+      marginBottom: 10,
+      paddingRight: 20,
+    },
+    floorTab: {
+      minHeight: 40,
+      justifyContent: "center",
+      paddingHorizontal: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 20,
+      backgroundColor: colors.paper,
+    },
+    floorTabActive: {
+      borderColor: colors.primary,
+      backgroundColor: colors.primary,
+    },
+    floorTabText: {
+      color: colors.muted,
+      fontSize: 14,
+      fontWeight: "600",
+    },
+    floorTabTextActive: {
+      color: colors.paper,
+    },
+    flow: {
+      marginBottom: 12,
+      color: colors.muted,
+      fontSize: 13,
+      lineHeight: 19,
+    },
+    infoBlock: {
+      marginTop: 14,
+    },
+    infoTitle: {
+      marginBottom: 8,
+      color: colors.primary,
+      fontSize: 15,
+      fontWeight: "700",
+    },
+    infoRow: {
+      marginBottom: 6,
+      color: colors.muted,
+      fontSize: 13,
+      lineHeight: 19,
     },
     mapFrame: {
       aspectRatio: MUSEUM_MAP_WIDTH / MUSEUM_MAP_HEIGHT,

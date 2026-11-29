@@ -6,9 +6,10 @@ interface MuseumMapProps {
   zones: MuseumZone[];
   items: NumberedMapArtifact[];
   search: string;
+  floorName?: string;
 }
 
-export function MuseumMap({ zones, items, search }: MuseumMapProps) {
+export function MuseumMap({ zones, items, search, floorName }: MuseumMapProps) {
   const sortedZones = zones
     .slice()
     .sort((first, second) => first.sort_order - second.sort_order);
@@ -16,7 +17,7 @@ export function MuseumMap({ zones, items, search }: MuseumMapProps) {
   return (
     <div className="map-frame">
       <svg
-        aria-label="Sơ đồ bảo tàng một tầng với các phòng trưng bày và vị trí hiện vật"
+        aria-label={`Sơ đồ bảo tàng${floorName ? ` - ${floorName}` : ""} với các khu trưng bày và vị trí hiện vật`}
         className="museum-map-svg"
         role="img"
         viewBox="0 0 1000 600"
@@ -50,8 +51,28 @@ export function MuseumMap({ zones, items, search }: MuseumMapProps) {
           </g>
         ))}
         <line className="map-door" x1={470} x2={530} y1={580} y2={580} />
-        <text className="map-door-label" textAnchor="middle" x={500} y={598}>
+        <rect
+          className="map-door-label-bg"
+          height={26}
+          rx={6}
+          width={72}
+          x={464}
+          y={544}
+        />
+        <text className="map-door-label" textAnchor="middle" x={500} y={563}>
           Cửa vào
+        </text>
+        <line className="map-door" x1={980} x2={980} y1={270} y2={330} />
+        <rect
+          className="map-door-label-bg"
+          height={26}
+          rx={6}
+          width={76}
+          x={846}
+          y={292}
+        />
+        <text className="map-door-label" textAnchor="middle" x={884} y={311}>
+          Lối ra
         </text>
       </svg>
 

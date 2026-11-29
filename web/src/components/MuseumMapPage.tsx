@@ -1,5 +1,10 @@
+import { useState } from "react";
 import { Link, useLocation } from "react-router";
-import type { Language, MuseumMapData } from "../../../shared/types";
+import type {
+  Language,
+  MuseumMapData,
+  MuseumZone,
+} from "../../../shared/types";
 import { useLanguage } from "../context/LanguageContext";
 import { useMuseumMap } from "../hooks/useMuseumMap";
 import { groupMapArtifacts } from "../utils/mapGroups";
@@ -18,7 +23,8 @@ export function MuseumMapPage() {
       <p className="eyebrow">SƠ ĐỒ BẢO TÀNG</p>
       <h1 id="map-page-title">Bản đồ bảo tàng</h1>
       <p className="map-description">
-        Chạm vào ghim hoặc chọn tên hiện vật để xem thuyết minh chi tiết.
+        Chọn tầng, chạm vào ghim hoặc chọn tên hiện vật để xem thuyết minh chi
+        tiết. Lộ trình tham quan: Lầu 2 → Lầu 1 → Tầng Trệt.
       </p>
 
       {state.status === "loading" ? (
@@ -61,10 +67,99 @@ interface MapContentProps {
 
 function MapContent({ data, search, language }: MapContentProps) {
   const { groups, items } = groupMapArtifacts(data);
+  const floors = [...data.floors].sort(
+    (first, second) => first.sort_order - second.sort_order,
+  );
+  const [activeFloorId, setActiveFloorId] = useState(floors[0]?.id ?? "");
+  const activeFloor =
+    floors.find((floor) => floor.id === activeFloorId) ?? floors[0];
+  const floorName = activeFloor
+    ? localized(activeFloor.name_vi, activeFloor.name_en, language)
+    : "";
+
+  const visibleZones = data.zones.filter(
+    (zone) => zone.floor_id === activeFloor?.id,
+  );
+  const visibleZoneIds = new Set(visibleZones.map((zone) => zone.id));
+  const visibleItems = items.filter(
+    ({ zone }) => zone === null || visibleZoneIds.has(zone.id),
+  );
+  const visibleGroups = groups.filter(
+    ({ zone }) => zone === null || visibleZoneIds.has(zone.id),
+  );
+  const facilities = data.facilities.filter(
+    (facility) => facility.floor_id === activeFloor?.id,
+  );
 
   return (
     <>
-      <MuseumMap zones={data.zones} items={items} search={search} />
+      {floors.length > 1 ? (
+        <div aria-label="Chọn tầng" className="map-floor-tabs" role="tablist">
+          {floors.map((floor) => {
+            const selected = floor.id === activeFloor?.id;
+            return (
+              <button
+                aria-selected={selected}
+                className={`map-floor-tab${selected ? " is-active" : ""}`}
+                key={floor.id}
+                onClick={() => setActiveFloorId(floor.id)}
+                role="tab"
+                type="button"
+              >
+                {localized(floor.name_vi, floor.name_en, language)}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {activeFloor ? (
+        <p className="map-flow">
+          <strong>{floorName}</strong>
+          {activeFloor.flow_direction_vi
+            ? ` — ${localized(activeFloor.flow_direction_vi, activeFloor.flow_direction_en, language)}`
+            : ""}
+        </p>
+      ) : null}
+
+      <MuseumMap
+        zones={visibleZones}
+        items={visibleItems}
+        search={search}
+        floorName={floorName}
+      />
+
+      {data.entrances.length > 0 ? (
+        <InfoSection
+          id="map-entrances-title"
+          items={data.entrances.map((entrance) => ({
+            id: entrance.id,
+            title: `${localized(entrance.type_vi, entrance.type_en, language)} — ${entrance.street}`,
+            detail: localized(
+              entrance.nearby_vi.join(", "),
+              entrance.nearby_en.join(", "),
+              language,
+            ),
+          }))}
+          title="Lối vào và lối ra"
+        />
+      ) : null}
+
+      {facilities.length > 0 ? (
+        <InfoSection
+          id="map-facilities-title"
+          items={facilities.map((facility) => ({
+            id: facility.id,
+            title: localized(facility.name_vi, facility.name_en, language),
+            detail: localized(
+              facility.location_note_vi,
+              facility.location_note_en,
+              language,
+            ),
+          }))}
+          title={`Tiện ích trên ${floorName}`}
+        />
+      ) : null}
 
       {data.unplaced_artifacts && data.unplaced_artifacts.length > 0 ? (
         <p className="map-unplaced-note" role="status">
@@ -82,13 +177,13 @@ function MapContent({ data, search, language }: MapContentProps) {
           Tên hiện vật theo ngôn ngữ bạn đang chọn.
         </p>
 
-        {groups.length === 0 ? (
+        {visibleGroups.length === 0 ? (
           <p className="map-empty" role="status">
             Chưa có hiện vật nào được đặt trên sơ đồ.
           </p>
         ) : (
           <div className="map-artifact-groups">
-            {groups.map((group) => {
+            {visibleGroups.map((group) => {
               const zoneId = group.zone?.id ?? "khac";
               return (
                 <section
@@ -96,7 +191,9 @@ function MapContent({ data, search, language }: MapContentProps) {
                   className="map-zone-group"
                   key={zoneId}
                 >
-                  <h3 id={`map-zone-${zoneId}`}>{group.title}</h3>
+                  <h3 id={`map-zone-${zoneId}`}>
+                    {zoneHeading(group.zone, language)}
+                  </h3>
                   <ol className="map-artifact-list">
                     {group.items.map(({ artifact, number }) => (
                       <li key={artifact.slug}>
@@ -108,14 +205,20 @@ function MapContent({ data, search, language }: MapContentProps) {
                             search,
                           }}
                         >
-                          <span aria-hidden="true" className="map-artifact-number">
+                          <span
+                            aria-hidden="true"
+                            className="map-artifact-number"
+                          >
                             {number}
                           </span>
                           <span className="map-artifact-text">
                             <strong>{artifact.title}</strong>
                             <span>{artifact.summary}</span>
                           </span>
-                          <span aria-hidden="true" className="map-artifact-arrow">
+                          <span
+                            aria-hidden="true"
+                            className="map-artifact-arrow"
+                          >
                             →
                           </span>
                         </Link>
@@ -130,4 +233,47 @@ function MapContent({ data, search, language }: MapContentProps) {
       </section>
     </>
   );
+}
+
+interface InfoSectionProps {
+  id: string;
+  items: Array<{ id: string; title: string; detail: string }>;
+  title: string;
+}
+
+function InfoSection({ id, items, title }: InfoSectionProps) {
+  return (
+    <section aria-labelledby={id} className="map-info-section">
+      <h2 id={id}>{title}</h2>
+      <ul className="map-info-list">
+        {items.map((item) => (
+          <li key={item.id}>
+            <strong>{item.title}</strong>
+            {item.detail ? <span>{item.detail}</span> : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function localized(
+  vietnamese: string,
+  english: string,
+  language: Language,
+): string {
+  if (language === "vi" || english.length === 0) {
+    return vietnamese;
+  }
+  return english;
+}
+
+function zoneHeading(zone: MuseumZone | null, language: Language): string {
+  if (!zone) {
+    return "Các khu vực khác";
+  }
+  if (zone.zone_number <= 0) {
+    return zone.name;
+  }
+  return `Khu ${zone.zone_number}: ${localized(zone.title_vi, zone.title_en, language)}`;
 }

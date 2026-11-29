@@ -41,20 +41,54 @@ CREATE TABLE IF NOT EXISTS page_views (
 
 CREATE INDEX IF NOT EXISTS page_views_viewed_at_idx ON page_views (viewed_at);
 
--- Bản đồ bảo tàng: hệ tọa độ cố định 1000 x 600.
-CREATE TABLE IF NOT EXISTS museum_zones (
+-- Bản đồ bảo tàng: hệ tọa độ cố định 1000 x 600 cho mỗi tầng.
+CREATE TABLE IF NOT EXISTS museum_floors (
+  id                  TEXT PRIMARY KEY,
+  name_vi             TEXT NOT NULL,
+  name_en             TEXT NOT NULL,
+  flow_direction_vi   TEXT NOT NULL DEFAULT '',
+  flow_direction_en   TEXT NOT NULL DEFAULT '',
+  sort_order          INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS museum_entrances (
   id          TEXT PRIMARY KEY,
-  name        TEXT NOT NULL,
-  short_name  TEXT NOT NULL,
-  description TEXT NOT NULL DEFAULT '',
-  kind        TEXT NOT NULL DEFAULT 'gallery'
-              CHECK (kind IN ('gallery', 'lobby', 'walkway', 'service')),
-  x           NUMERIC(7,2) NOT NULL CHECK (x >= 0 AND x <= 1000),
-  y           NUMERIC(7,2) NOT NULL CHECK (y >= 0 AND y <= 600),
-  width       NUMERIC(7,2) NOT NULL CHECK (width > 0 AND width <= 1000),
-  height      NUMERIC(7,2) NOT NULL CHECK (height > 0 AND height <= 600),
-  color       TEXT NOT NULL DEFAULT '#EAF2EC',
+  type_vi     TEXT NOT NULL,
+  type_en     TEXT NOT NULL,
+  street      TEXT NOT NULL,
+  nearby_vi   TEXT[] NOT NULL DEFAULT '{}',
+  nearby_en   TEXT[] NOT NULL DEFAULT '{}',
   sort_order  INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS museum_facilities (
+  id                TEXT PRIMARY KEY,
+  floor_id          TEXT NOT NULL REFERENCES museum_floors(id) ON DELETE CASCADE,
+  name_vi           TEXT NOT NULL,
+  name_en           TEXT NOT NULL,
+  location_note_vi  TEXT NOT NULL DEFAULT '',
+  location_note_en  TEXT NOT NULL DEFAULT '',
+  sort_order        INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS museum_zones (
+  id            TEXT PRIMARY KEY,
+  floor_id      TEXT REFERENCES museum_floors(id) ON DELETE SET NULL,
+  zone_number   INTEGER,
+  name          TEXT NOT NULL,
+  short_name    TEXT NOT NULL,
+  description   TEXT NOT NULL DEFAULT '',
+  title_vi      TEXT NOT NULL DEFAULT '',
+  title_en      TEXT NOT NULL DEFAULT '',
+  location_note TEXT NOT NULL DEFAULT '',
+  kind          TEXT NOT NULL DEFAULT 'gallery'
+                CHECK (kind IN ('gallery', 'lobby', 'walkway', 'service')),
+  x             NUMERIC(7,2) NOT NULL CHECK (x >= 0 AND x <= 1000),
+  y             NUMERIC(7,2) NOT NULL CHECK (y >= 0 AND y <= 600),
+  width         NUMERIC(7,2) NOT NULL CHECK (width > 0 AND width <= 1000),
+  height        NUMERIC(7,2) NOT NULL CHECK (height > 0 AND height <= 600),
+  color         TEXT NOT NULL DEFAULT '#EAF2EC',
+  sort_order    INTEGER NOT NULL DEFAULT 0
 );
 
 ALTER TABLE artifacts ADD COLUMN IF NOT EXISTS zone_id TEXT;

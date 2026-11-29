@@ -1,7 +1,7 @@
 # Nội dung mẫu: bộ dữ liệu demo Supabase
 
 Bộ seed hiện tại được xuất từ database demo Supabase ngày 2026-11-28. Dữ liệu
-gồm 8 hiện vật, mỗi hiện vật có bản nháp `vi`, `en`, `zh`, `ja`, `ko`. Các bản
+gồm 25 mục (14 hiện vật và 11 chủ đề trưng bày), mỗi mục có bản nháp `vi`, `en`, `zh`, `ja`, `ko`. Các bản
 dịch chưa được biên tập viên hoặc người có chuyên môn kiểm chứng; không dùng làm
 nội dung chính thức hoặc xuất bản.
 
@@ -21,6 +21,16 @@ nội dung chính thức hoặc xuất bản.
 ## Hình ảnh và trạng thái xuất bản
 
 `seed.sql` tạo hiện vật mới ở trạng thái chưa xuất bản và không cập nhật bản ghi
-đã có. `scripts/setup-local-db.sh` xuất bản 8 slug này cho môi trường demo local.
-Ảnh hiện tại là ảnh giữ chỗ; quyền sử dụng ảnh thật chưa được xác nhận. Trạng
-thái nguồn ảnh được ghi trong [`image-sources.json`](./image-sources.json).
+đã có. `scripts/setup-local-db.sh` xuất bản các slug này cho môi trường demo local.
+Ảnh của 20 mục đã được xác nhận từ website bảo tàng; 5 mục (`a-1-skyraider`,
+`f-5a`, `phao-155mm`, `chuong-cop-con-dao`, `may-chem`) dùng ảnh do người dùng
+cung cấp, lưu tại `web/public/images/artifacts` và `mobile/assets/images/artifacts`.
+Trạng thái nguồn ảnh được ghi trong [`image-sources.json`](./image-sources.json).
+
+
+## Chủ đề trưng bày bổ sung (2026-11-29)
+
+11 mục `chu-de-*` là chủ đề/tư liệu có ảnh chính thức lấy từ website bảo tàng,
+không phải hiện vật có mã kiểm kê riêng. Tiêu đề, số liệu và mô tả cần được biên
+tập viên đối chiếu lại với chuyên đề gốc trước khi dùng làm nội dung chính thức.
+Nguồn ảnh và đường dẫn bài gốc được ghi trong [`image-sources.json`](./image-sources.json).

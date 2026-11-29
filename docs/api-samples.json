@@ -124,34 +124,44 @@
       "body": {
         "zones": [
           {
-            "id": "phong-1",
-            "name": "Phòng Kháng chiến và Độc lập",
-            "short_name": "Kháng chiến",
-            "description": "Khu trưng bày chính của bảo tàng.",
+            "id": "zone-1",
+            "floor_id": "second_floor",
+            "zone_number": 1,
+            "name": "Những sự thật lịch sử",
+            "short_name": "Khu 1",
+            "description": "Góc trên bên phải Lầu 2",
+            "title_vi": "Những sự thật lịch sử",
+            "title_en": "Historical Truths",
+            "location_note": "Góc trên bên phải Lầu 2",
             "kind": "gallery",
-            "x": 60,
+            "x": 650,
             "y": 60,
-            "width": 280,
-            "height": 180,
-            "color": "#EAF2EC",
+            "width": 300,
+            "height": 120,
+            "color": "#C8453B",
             "sort_order": 1
           },
           {
-            "id": "duong-di-chinh",
-            "name": "Đường đi chính",
-            "short_name": "Lối đi",
-            "description": "",
-            "kind": "walkway",
-            "x": 40,
-            "y": 250,
-            "width": 320,
-            "height": 40,
-            "color": "#F2F2F2",
-            "sort_order": 9
+            "id": "zone-13",
+            "floor_id": "ground_floor",
+            "zone_number": 13,
+            "name": "Trưng bày ngoài trời",
+            "short_name": "Khu 13",
+            "description": "Sân ngoài trời phía trước",
+            "title_vi": "Trưng bày ngoài trời",
+            "title_en": "Open-air Exhibition",
+            "location_note": "Sân ngoài trời phía trước, trưng bày máy bay, trực thăng, xe tăng và pháo",
+            "kind": "gallery",
+            "x": 250,
+            "y": 470,
+            "width": 700,
+            "height": 100,
+            "color": "#C8453B",
+            "sort_order": 13
           }
         ]
       },
-      "_note": "Client web chấp nhận mảng trực tiếp hoặc object có khóa zones; response trả cả khu vực walkway/lobby để vẽ nền."
+      "_note": "Client web chấp nhận mảng trực tiếp hoặc object có khóa zones. Mỗi khu thuộc một floor_id (ground_floor/first_floor/second_floor) và có zone_number 1–13; giữ lại các field cũ để tương thích."
     }
   },
   "museumMapVi": {
@@ -162,19 +172,81 @@
     "response": {
       "status": 200,
       "body": {
+        "floors": [
+          {
+            "id": "ground_floor",
+            "name_vi": "Tầng Trệt",
+            "name_en": "Ground Floor",
+            "flow_direction_vi": "",
+            "flow_direction_en": "",
+            "sort_order": 1
+          },
+          {
+            "id": "first_floor",
+            "name_vi": "Lầu 1",
+            "name_en": "First Floor",
+            "flow_direction_vi": "Từ cầu thang/khu 6 theo chiều ngược kim đồng hồ qua 8 lên 7",
+            "flow_direction_en": "From the stairs/zone 6 go counter-clockwise through 8 to 7",
+            "sort_order": 2
+          },
+          {
+            "id": "second_floor",
+            "name_vi": "Lầu 2",
+            "name_en": "Second Floor",
+            "flow_direction_vi": "Theo mũi tên đỏ từ 1 -> 5 -> 2 -> 3 -> 4",
+            "flow_direction_en": "Follow the red arrows from 1 -> 5 -> 2 -> 3 -> 4",
+            "sort_order": 3
+          }
+        ],
+        "entrances": [
+          {
+            "id": "vo-van-tan",
+            "type_vi": "Lối vào & Lối ra",
+            "type_en": "Entrance & Exit",
+            "street": "Đ. Võ Văn Tần",
+            "nearby_vi": ["Quầy vé", "Khu trưng bày ngoài trời (13)"],
+            "nearby_en": ["Ticket booth", "Open-air Exhibition (13)"],
+            "sort_order": 1
+          },
+          {
+            "id": "le-quy-don",
+            "type_vi": "Lối ra",
+            "type_en": "Exit",
+            "street": "Đ. Lê Quý Đôn",
+            "nearby_vi": ["Quầy giải khát (Museum Coffee)", "Khu vực Tầng Trệt (10)"],
+            "nearby_en": ["Museum Coffee", "Ground Floor area (10)"],
+            "sort_order": 2
+          }
+        ],
+        "facilities": [
+          {
+            "id": "ground-ticket",
+            "floor_id": "ground_floor",
+            "name_vi": "Quầy vé",
+            "name_en": "Ticket booth",
+            "location_note_vi": "Gần cổng Võ Văn Tần",
+            "location_note_en": "Near the Võ Văn Tần gate",
+            "sort_order": 1
+          }
+        ],
         "zones": [
           {
-            "id": "phong-1",
-            "name": "Phòng Kháng chiến và Độc lập",
-            "short_name": "Kháng chiến",
-            "description": "Khu trưng bày chính của bảo tàng.",
+            "id": "zone-13",
+            "floor_id": "ground_floor",
+            "zone_number": 13,
+            "name": "Trưng bày ngoài trời",
+            "short_name": "Khu 13",
+            "description": "Sân ngoài trời phía trước, trưng bày máy bay, trực thăng, xe tăng và pháo",
+            "title_vi": "Trưng bày ngoài trời",
+            "title_en": "Open-air Exhibition",
+            "location_note": "Sân ngoài trời phía trước",
             "kind": "gallery",
-            "x": 60,
-            "y": 60,
-            "width": 280,
-            "height": 180,
-            "color": "#EAF2EC",
-            "sort_order": 1
+            "x": 250,
+            "y": 470,
+            "width": 700,
+            "height": 100,
+            "color": "#C8453B",
+            "sort_order": 13
           }
         ],
         "artifacts": [
@@ -183,9 +255,9 @@
             "title": "Máy bay cường kích A-1 Skyraider",
             "summary": "Máy bay cường kích từng phục vụ trong chiến tranh.",
             "image_url": "https://example.test/a-1-skyraider.jpg",
-            "zone_id": "phong-1",
-            "x": 120,
-            "y": 130
+            "zone_id": "zone-13",
+            "x": 330,
+            "y": 505
           }
         ],
         "unplaced_artifacts": [
@@ -197,7 +269,7 @@
           }
         ]
       },
-      "_note": "Chỉ hiện vật đã xuất bản và có zone_id/tọa độ nằm trong artifacts; khi thiếu bản dịch thì fallback vi. unplaced_artifacts là khóa tùy chọn. Web và mobile/src/api/client.ts parse cùng shape này; EXPO_PUBLIC_DEMO_MODE=true chỉ đổi nguồn dữ liệu sang shared/demoMuseumMap.ts."
+      "_note": "Bản đồ 3 tầng/13 khu: floors, entrances, facilities là khóa bắt buộc; zones có floor_id, zone_number, title_vi/en, location_note. Chỉ hiện vật đã xuất bản và có zone_id/tọa độ nằm trong artifacts; khi thiếu bản dịch thì fallback vi. unplaced_artifacts là khóa tùy chọn. Web và mobile parse cùng shape này; EXPO_PUBLIC_DEMO_MODE=true chỉ đổi nguồn dữ liệu sang shared/demoMuseumMap.ts."
     }
   },
   "analyticsPageview": {

@@ -1,70 +1,206 @@
 {
-  "referenceUrl": "Dữ liệu xuất từ database demo Supabase (2026-11-28)",
-  "imagePolicy": "Official artifact images are not reused until usage rights are confirmed; development uses neutral placeholders.",
+  "referenceUrl": "https://www.baotangchungtichchientranh.vn/vi/kham-pha/bo-suu-tap",
+  "imagePolicy": "Người chủ dự án đã xác nhận quyền dùng ảnh chính thức từ website Bảo tàng Chứng tích Chiến tranh. Các hiện vật chưa khớp ảnh vẫn giữ placeholder trung tính.",
   "images": [
     {
       "slug": "a-1-skyraider",
-      "articleUrl": "",
-      "imageUrl": "https://placehold.co/800x600?text=A-1+Skyraider",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/kham-pha/bo-suu-tap/may-bay",
+      "imageUrl": "/images/artifacts/a-1-skyraider.jpg",
       "sourceImageUrl": null,
-      "licenseOrPermission": null,
-      "status": "placeholder-rights-unconfirmed"
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "local-image-approved"
     },
     {
       "slug": "blu-82",
-      "articleUrl": "",
-      "imageUrl": "https://placehold.co/800x600?text=BLU-82",
-      "sourceImageUrl": null,
-      "licenseOrPermission": null,
-      "status": "placeholder-rights-unconfirmed"
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/kham-pha/bo-suu-tap/bom-min-1",
+      "imageUrl": "https://www.baotangchungtichchientranh.vn/uploads/Bai_bom_02_3_98211a131e.jpg",
+      "sourceImageUrl": "https://www.baotangchungtichchientranh.vn/uploads/Bai_bom_02_3_98211a131e.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
     },
     {
       "slug": "chuong-cop-con-dao",
       "articleUrl": "",
-      "imageUrl": "https://placehold.co/800x600?text=Chuong+cop+Con+Dao",
+      "imageUrl": "/images/artifacts/chuong-cop-con-dao.jpg",
       "sourceImageUrl": null,
-      "licenseOrPermission": null,
-      "status": "placeholder-rights-unconfirmed"
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "local-image-approved"
     },
     {
       "slug": "f-5a",
-      "articleUrl": "",
-      "imageUrl": "https://placehold.co/800x600?text=F-5A",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/kham-pha/bo-suu-tap/may-bay",
+      "imageUrl": "/images/artifacts/f-5a.jpg",
       "sourceImageUrl": null,
-      "licenseOrPermission": null,
-      "status": "placeholder-rights-unconfirmed"
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "local-image-approved"
     },
     {
       "slug": "m48-patton",
-      "articleUrl": "",
-      "imageUrl": "https://placehold.co/800x600?text=M48+Patton",
-      "sourceImageUrl": null,
-      "licenseOrPermission": null,
-      "status": "placeholder-rights-unconfirmed"
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/kham-pha/bo-suu-tap/xe-tang",
+      "imageUrl": "https://www.baotangchungtichchientranh.vn/uploads/02a_Xe_tang_M48_b546f5e2ab.jpg",
+      "sourceImageUrl": "https://www.baotangchungtichchientranh.vn/uploads/02a_Xe_tang_M48_b546f5e2ab.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
     },
     {
       "slug": "may-chem",
       "articleUrl": "",
-      "imageUrl": "https://placehold.co/800x600?text=May+chem",
+      "imageUrl": "/images/artifacts/may-chem.jpg",
       "sourceImageUrl": null,
-      "licenseOrPermission": null,
-      "status": "placeholder-rights-unconfirmed"
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "local-image-approved"
     },
     {
       "slug": "phao-155mm",
       "articleUrl": "",
-      "imageUrl": "https://placehold.co/800x600?text=Phao+155mm",
+      "imageUrl": "/images/artifacts/phao-155mm.jpg",
       "sourceImageUrl": null,
-      "licenseOrPermission": null,
-      "status": "placeholder-rights-unconfirmed"
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "local-image-approved"
     },
     {
       "slug": "uh-1-huey",
-      "articleUrl": "",
-      "imageUrl": "https://placehold.co/800x600?text=UH-1+Huey",
-      "sourceImageUrl": null,
-      "licenseOrPermission": null,
-      "status": "placeholder-rights-unconfirmed"
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/kham-pha/bo-suu-tap/may-bay",
+      "imageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763914950/medium_125a_May_bay_UH_1_H_so_125_0c5ccc5f77.jpg",
+      "sourceImageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763914950/125a_May_bay_UH_1_H_so_125_0c5ccc5f77.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "may-bay-a-37b",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/kham-pha/bo-suu-tap/may-bay",
+      "imageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763914949/medium_96a_May_bay_A37_B_82fa8dadd9.jpg",
+      "sourceImageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763914949/96a_May_bay_A37_B_82fa8dadd9.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "huy-hieu-sos",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/kham-pha/bo-suu-tap/huy-hieu-phan-chien",
+      "imageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763914980/medium_15342_Huy_hieu_SOS_e5bf56f1ce.jpg",
+      "sourceImageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763914979/15342_Huy_hieu_SOS_e5bf56f1ce.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "huy-hieu-beiheren",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/kham-pha/bo-suu-tap/huy-hieu-phan-chien",
+      "imageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763914979/medium_12430_Huy_hieu_phan_chien_a382182322.jpg",
+      "sourceImageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763914979/12430_Huy_hieu_phan_chien_a382182322.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "bom-cbu-55",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/kham-pha/bo-suu-tap/bom-min-1",
+      "imageUrl": "https://www.baotangchungtichchientranh.vn/uploads/IMG_7178_74c1d726aa.jpg",
+      "sourceImageUrl": "https://www.baotangchungtichchientranh.vn/uploads/IMG_7178_74c1d726aa.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "thu-phan-khac-hy",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/kham-pha/bo-suu-tap/thu-tay-thoi-chien",
+      "imageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763914908/02_1b5443f82c.jpg",
+      "sourceImageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763914908/02_1b5443f82c.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "thu-xuan-thanh",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/kham-pha/bo-suu-tap/thu-tay-thoi-chien",
+      "imageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763914908/14603b_Buc_thu_cua_ong_Xuan_Thanh_viet_ngay_15_10_1969_9a811cd6f2.jpg",
+      "sourceImageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763914908/14603b_Buc_thu_cua_ong_Xuan_Thanh_viet_ngay_15_10_1969_9a811cd6f2.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "chu-de-the-gioi-ung-ho",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/trung-bay-va-su-kien/trung-bay/the-gioi-ung-ho-viet-nam-khang-chien-chong-my-1954-1975",
+      "imageUrl": "https://www.baotangchungtichchientranh.vn/uploads/WRM_2026_23_926acc67a7.webp",
+      "sourceImageUrl": "https://www.baotangchungtichchientranh.vn/uploads/WRM_2026_23_926acc67a7.webp",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "chu-de-toi-ac-chien-tranh",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/trung-bay-va-su-kien/trung-bay/toi-ac-chien-tranh-xam-luoc",
+      "imageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763867681/toiac_thumbnail_fe2580880a.webp",
+      "sourceImageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763867681/toiac_thumbnail_fe2580880a.webp",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "chu-de-hau-qua-da-cam",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/trung-bay-va-su-kien/trung-bay/hau-qua-chat-doc-da-cam",
+      "imageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763872013/Hauqua_banner_605a1e1055.jpg",
+      "sourceImageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763872013/Hauqua_banner_605a1e1055.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "chu-de-nhung-su-that-lich-su",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/trung-bay-va-su-kien/trung-bay/nhung-su-that-lich-su",
+      "imageUrl": "https://www.baotangchungtichchientranh.vn/uploads/Nhung_su_that_lich_su_3_65325f0749.jpg",
+      "sourceImageUrl": "https://www.baotangchungtichchientranh.vn/uploads/Nhung_su_that_lich_su_3_65325f0749.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "chu-de-goro-nakamura",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/trung-bay-va-su-kien/trung-bay/chat-doc-da-cam-trong-chien-tranh-o-viet-nam",
+      "imageUrl": "https://www.baotangchungtichchientranh.vn/uploads/DSC_09576_fe45762d1f.jpg",
+      "sourceImageUrl": "https://www.baotangchungtichchientranh.vn/uploads/DSC_09576_fe45762d1f.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "chu-de-hoi-niem",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/trung-bay-va-su-kien/trung-bay/hoi-niem",
+      "imageUrl": "https://www.baotangchungtichchientranh.vn/uploads/DSC_09509_a3850a53eb.jpg",
+      "sourceImageUrl": "https://www.baotangchungtichchientranh.vn/uploads/DSC_09509_a3850a53eb.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "chu-de-ishikawa-bunyo",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/trung-bay-va-su-kien/trung-bay/viet-nam-chien-tranh-va-hoa-binh",
+      "imageUrl": "https://www.baotangchungtichchientranh.vn/uploads/DSC_09590_b117f53b5c.jpg",
+      "sourceImageUrl": "https://www.baotangchungtichchientranh.vn/uploads/DSC_09590_b117f53b5c.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "chu-de-che-do-lao-tu",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/trung-bay-va-su-kien/trung-bay/che-do-lao-tu-trong-chien-tranh-xam-luoc-viet-nam-1",
+      "imageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763901332/LT_thumbnail_4e3964b336.webp",
+      "sourceImageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763901332/LT_thumbnail_4e3964b336.webp",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "chu-de-khat-vong-hoa-binh",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/kham-pha/bo-suu-tap/tranh-co-dong-khat-vong-hoa-binh",
+      "imageUrl": "https://www.baotangchungtichchientranh.vn/uploads/10_Hoa_binh_tren_khap_VN_f4619f58a1.jpg",
+      "sourceImageUrl": "https://www.baotangchungtichchientranh.vn/uploads/10_Hoa_binh_tren_khap_VN_f4619f58a1.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "chu-de-dien-bien-phu-cauchetier",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/kham-pha/bo-suu-tap/anh-ve-dien-bien-phu-viet-nam-1952-1954-cua-raymond-cauchetier",
+      "imageUrl": "https://www.baotangchungtichchientranh.vn/uploads/10_0400_Navarre_Cogny_de_Castries_2c882b7a05.jpg",
+      "sourceImageUrl": "https://www.baotangchungtichchientranh.vn/uploads/10_0400_Navarre_Cogny_de_Castries_2c882b7a05.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
+    },
+    {
+      "slug": "chu-de-mien-bac-1965-felix-greene",
+      "articleUrl": "https://www.baotangchungtichchientranh.vn/vi/kham-pha/bo-suu-tap/mien-bac-viet-nam-nam-1965-qua-anh-cua-felix-greene",
+      "imageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763915952/Helena_Worrthen_1_fe244605be.jpg",
+      "sourceImageUrl": "https://res.cloudinary.com/dqoitnjnk/image/upload/v1763915952/Helena_Worrthen_1_fe244605be.jpg",
+      "licenseOrPermission": "confirmed-by-project-owner",
+      "status": "official-image-approved"
     }
   ]
 }

@@ -5,8 +5,22 @@ import {
   Text,
   View,
 } from "react-native";
-import type { ImageStyle, StyleProp } from "react-native";
+import type {
+  ImageSourcePropType,
+  ImageStyle,
+  StyleProp,
+} from "react-native";
 import { useTheme } from "@/theme";
+
+// Ảnh hiện vật do người dùng cung cấp, đóng gói cùng app.
+// API trả đường dẫn tương đối nên mobile ánh xạ sang asset local tương ứng.
+const localArtifactImages: Record<string, ImageSourcePropType> = {
+  "/images/artifacts/a-1-skyraider.jpg": require("../../assets/images/artifacts/a-1-skyraider.jpg"),
+  "/images/artifacts/f-5a.jpg": require("../../assets/images/artifacts/f-5a.jpg"),
+  "/images/artifacts/phao-155mm.jpg": require("../../assets/images/artifacts/phao-155mm.jpg"),
+  "/images/artifacts/chuong-cop-con-dao.jpg": require("../../assets/images/artifacts/chuong-cop-con-dao.jpg"),
+  "/images/artifacts/may-chem.jpg": require("../../assets/images/artifacts/may-chem.jpg"),
+};
 
 interface ArtifactImageProps {
   accessibilityLabel: string;
@@ -24,6 +38,7 @@ export function ArtifactImage({
   const [hasLoadError, setHasLoadError] = useState(false);
   const isRightsPlaceholder =
     source === "/images/artifacts/museum-placeholder.svg";
+  const localSource = localArtifactImages[source];
 
   if (hasLoadError || isRightsPlaceholder) {
     return (
@@ -48,7 +63,7 @@ export function ArtifactImage({
       accessibilityRole="image"
       onError={() => setHasLoadError(true)}
       resizeMode="cover"
-      source={{ uri: source }}
+      source={localSource ?? { uri: source }}
       style={style}
     />
   );

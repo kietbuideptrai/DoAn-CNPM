@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dựng PostgreSQL local cho đồ án, tạo schema và nạp 8 hiện vật bảo tàng.
+# Dựng PostgreSQL local cho đồ án, tạo schema và nạp dữ liệu mẫu bảo tàng.
 # Yêu cầu: podman. Chạy lại nhiều lần vẫn an toàn (không ghi đè dữ liệu đã có).
 set -euo pipefail
 
@@ -46,28 +46,44 @@ else
   echo "Schema đã tồn tại, bỏ qua."
 fi
 
+for migration in "${ROOT}"/src/db/migrate-*.sql; do
+  psql_run < "${migration}" >/dev/null
+done
+echo "Đã áp dụng các migration."
+
 psql_run < "${ROOT}/src/db/seed.sql" >/dev/null
-echo "Đã nạp seed (chỉ thêm bản ghi còn thiếu)."
-
-psql_run < "${ROOT}/src/db/migrate-2026-11-28-admin-cascade.sql" >/dev/null
-echo "Đã áp dụng migration khóa ngoại xóa hiện vật."
-
-psql_run < "${ROOT}/src/db/migrate-2026-11-28-map.sql" >/dev/null
 psql_run < "${ROOT}/src/db/seed-map.sql" >/dev/null
-echo "Đã áp dụng migration và seed bản đồ."
+echo "Đã nạp seed và seed bản đồ 3 tầng."
 
-# Xuất bản 8 hiện vật bảo tàng để API/web/mobile đọc được.
+# Xuất bản dữ liệu mẫu để API/web/mobile đọc được.
 psql_run >/dev/null <<'SQL'
 UPDATE artifacts
 SET is_published = TRUE, updated_at = NOW()
 WHERE slug IN (
   'a-1-skyraider',
   'blu-82',
+  'bom-cbu-55',
+  'chu-de-che-do-lao-tu',
+  'chu-de-dien-bien-phu-cauchetier',
+  'chu-de-goro-nakamura',
+  'chu-de-hau-qua-da-cam',
+  'chu-de-hoi-niem',
+  'chu-de-ishikawa-bunyo',
+  'chu-de-khat-vong-hoa-binh',
+  'chu-de-mien-bac-1965-felix-greene',
+  'chu-de-nhung-su-that-lich-su',
+  'chu-de-the-gioi-ung-ho',
+  'chu-de-toi-ac-chien-tranh',
   'chuong-cop-con-dao',
   'f-5a',
+  'huy-hieu-beiheren',
+  'huy-hieu-sos',
   'm48-patton',
+  'may-bay-a-37b',
   'may-chem',
   'phao-155mm',
+  'thu-phan-khac-hy',
+  'thu-xuan-thanh',
   'uh-1-huey'
 );
 SQL

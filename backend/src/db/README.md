@@ -81,9 +81,12 @@ SELECT COUNT(*) AS placed_artifacts
 FROM artifacts WHERE zone_id IS NOT NULL AND map_x IS NOT NULL;
 ```
 
-Bộ dữ liệu mục tiêu: 8 hiện vật đã xuất bản, 40 bản dịch (8 × 5 ngôn ngữ),
-7 khu vực và 8 hiện vật có tọa độ. Với analytics, kiểm tra bảng `page_views` tồn
-tại và có dữ liệu 30 ngày trước khi demo biểu đồ.
+Bộ dữ liệu mục tiêu: 25 mục đã xuất bản (14 hiện vật + 11 chủ đề trưng bày có ảnh chính thức),
+125 bản dịch (25 × 5 ngôn ngữ), 13 khu vực và 25 mục có tọa độ. Với analytics, kiểm tra bảng `page_views` tồn
+tại và có dữ liệu 30 ngày trước khi demo biểu đồ. Ảnh chính thức đã được xác
+nhận quyền được áp dụng qua
+`migrate-2026-11-29-official-artifact-images.sql`; nguồn ảnh được ghi trong
+`image-sources.json`.
 
 Nội dung và nguồn ảnh: [`CONTENT-REVIEW.md`](./CONTENT-REVIEW.md) và
 [`image-sources.json`](./image-sources.json).

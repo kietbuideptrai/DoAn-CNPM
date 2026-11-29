@@ -1282,6 +1282,84 @@ p {
   line-height: 1.65;
 }
 
+.map-floor-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.map-floor-tab {
+  padding: 9px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-paper);
+  color: var(--color-muted);
+  cursor: pointer;
+  font-size: calc(var(--font-scale) * 14px);
+  font-weight: 650;
+}
+
+.map-floor-tab:hover,
+.map-floor-tab:focus-visible {
+  border-color: var(--color-green);
+  color: var(--color-green);
+}
+
+.map-floor-tab.is-active {
+  border-color: var(--color-green);
+  background: var(--color-green);
+  color: var(--color-paper);
+}
+
+.map-flow {
+  margin: 0 0 14px;
+  color: var(--color-muted);
+  font-size: calc(var(--font-scale) * 14px);
+  line-height: 1.55;
+}
+
+.map-flow strong {
+  color: var(--color-ink);
+}
+
+.map-info-section {
+  margin-top: 20px;
+}
+
+.map-info-section h2 {
+  margin-bottom: 8px;
+  font-size: calc(var(--font-scale) * 17px);
+}
+
+.map-info-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-info-list li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-paper);
+}
+
+.map-info-list strong {
+  color: var(--color-ink);
+  font-size: calc(var(--font-scale) * 14px);
+}
+
+.map-info-list span {
+  color: var(--color-muted);
+  font-size: calc(var(--font-scale) * 13px);
+  line-height: 1.45;
+}
+
 .map-frame {
   position: relative;
   width: 100%;
@@ -1332,6 +1410,11 @@ p {
 .map-door {
   stroke: #b06a2c;
   stroke-width: 8;
+}
+
+.map-door-label-bg {
+  fill: var(--color-paper);
+  opacity: 0.92;
 }
 
 .map-door-label {

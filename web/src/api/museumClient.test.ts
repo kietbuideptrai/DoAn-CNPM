@@ -2,12 +2,49 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { getMuseumMap, MUSEUM_MAP_PATH } from "./museumClient";
 
 const payload = {
+  floors: [
+    {
+      id: "second_floor",
+      name_vi: "Lầu 2",
+      name_en: "Second Floor",
+      flow_direction_vi: "Theo mũi tên đỏ",
+      flow_direction_en: "Follow the red arrows",
+      sort_order: 3,
+    },
+  ],
+  entrances: [
+    {
+      id: "vo-van-tan",
+      type_vi: "Lối vào & Lối ra",
+      type_en: "Entrance & Exit",
+      street: "Đ. Võ Văn Tần",
+      nearby_vi: ["Quầy vé"],
+      nearby_en: ["Ticket booth"],
+      sort_order: 1,
+    },
+  ],
+  facilities: [
+    {
+      id: "ground-wc",
+      floor_id: "second_floor",
+      name_vi: "Nhà vệ sinh",
+      name_en: "WC",
+      location_note_vi: "Góc trên bên trái",
+      location_note_en: "Top left",
+      sort_order: 1,
+    },
+  ],
   zones: [
     {
       id: "phong-1",
+      floor_id: "second_floor",
+      zone_number: 1,
       name: "Phòng Kháng chiến",
-      short_name: "Kháng chiến",
+      short_name: "Khu 1",
       description: "",
+      title_vi: "Những sự thật lịch sử",
+      title_en: "Historical Truths",
+      location_note: "Góc trên bên phải Lầu 2",
       kind: "gallery",
       x: 60,
       y: 60,
@@ -82,15 +119,18 @@ describe("museum map client", () => {
     );
   });
 
-  it("serves the seven-zone demo map without calling fetch", async () => {
+  it("serves the thirteen-zone, three-floor demo map without calling fetch", async () => {
     vi.stubEnv("VITE_DEMO_MODE", "true");
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
     const map = await getMuseumMap("ja");
 
-    expect(map.zones).toHaveLength(7);
-    expect(map.artifacts).toHaveLength(8);
+    expect(map.floors).toHaveLength(3);
+    expect(map.entrances).toHaveLength(2);
+    expect(map.facilities).toHaveLength(9);
+    expect(map.zones).toHaveLength(13);
+    expect(map.artifacts).toHaveLength(25);
     expect(map.artifacts[0].title).toBe("A-1スカイレイダー攻撃機");
     expect(fetchMock).not.toHaveBeenCalled();
   });
