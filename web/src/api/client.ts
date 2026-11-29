@@ -74,6 +74,18 @@ export function getArtifact(
   );
 }
 
+export function getArtifactNarrationUrl(
+  slug: string,
+  language: Language,
+): string | null {
+  if (isDemoMode()) {
+    return null;
+  }
+
+  const searchParams = new URLSearchParams({ lang: language });
+  return `${API_BASE_URL}/api/tts/${encodeURIComponent(slug)}?${searchParams.toString()}`;
+}
+
 async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
   let response: Response;
 

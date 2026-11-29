@@ -91,6 +91,7 @@ này không thay thế Supabase và có thể cần cập nhật slug/seed theo 
 | `NODE_ENV` | `development` hoặc `production`. |
 | `ADMIN_JWT_SECRET` | Secret ký token admin; bắt buộc khi triển khai. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Chỉ dùng cho `npm run seed:admin`; lấy từ secret store. |
+| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Tùy chọn: fallback cloud TTS khi thiết bị không có voice. Không commit giá trị thật. |
 
 ## API
 
@@ -103,6 +104,7 @@ này không thay thế Supabase và có thể cần cập nhật slug/seed theo 
 | POST | `/api/admin/auth/login` | Đăng nhập admin, trả JWT (issue #9). |
 | GET/PATCH/DELETE | `/api/admin/artifacts` | Quản trị hiện vật, kể cả hiện vật ẩn (issue #10). |
 | GET | `/api/museum/zones`, `/api/museum/map?lang=vi` | Khu vực và ghim bản đồ (issue #11). |
+| GET | `/api/tts/:slug?lang=vi` | Audio thuyết minh từ Azure Speech (fallback, có cache). |
 | POST | `/api/analytics/pageview` | Ghi lượt xem ẩn danh (issue #12). |
 | GET | `/api/admin/analytics/summary?days=30` | Tổng hợp số liệu cho admin (issue #12). |
 
@@ -127,7 +129,10 @@ Render hoặc Railway, root directory `backend`:
 - Build: `npm ci --include=dev && npm run build`
 - Start: `npm start`
 - Biến từ secret store: `DATABASE_URL` (Supabase pooler, TLS),
-  `ADMIN_JWT_SECRET`, `CORS_ORIGINS`, `NODE_ENV=production`
-  (`PORT` do nền tảng cấp). Không dùng anon key ở server.
+  `ADMIN_JWT_SECRET`, `CORS_ORIGINS`, `NODE_ENV=production`,
+  `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` (`PORT` do nền tảng cấp).
+  Không dùng anon key ở server.
+  Nếu không cấu hình Azure Speech, web vẫn dùng voice thiết bị và báo lỗi
+  khi không có voice.
 
 Gọi `/api/health` trước buổi demo để làm nóng dịch vụ và xác nhận database.

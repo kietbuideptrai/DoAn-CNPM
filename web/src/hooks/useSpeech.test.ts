@@ -47,6 +47,39 @@ function stubSpeechSynthesis(voices: SpeechSynthesisVoice[]) {
   return { speechSynthesis, utterances };
 }
 
+interface MockAudio {
+  src: string;
+  play: ReturnType<typeof vi.fn>;
+  pause: ReturnType<typeof vi.fn>;
+  onplaying: (() => void) | null;
+  onpause: (() => void) | null;
+  onended: (() => void) | null;
+  onerror: (() => void) | null;
+}
+
+function stubAudio() {
+  const instances: MockAudio[] = [];
+
+  class MockAudioElement implements MockAudio {
+    play = vi.fn(() => Promise.resolve());
+    pause = vi.fn();
+    onplaying: (() => void) | null = null;
+    onpause: (() => void) | null = null;
+    onended: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+
+    constructor(readonly src: string) {
+      instances.push(this);
+    }
+
+    removeAttribute(): void {}
+    load(): void {}
+  }
+
+  vi.stubGlobal("Audio", MockAudioElement);
+  return instances;
+}
+
 describe("getVoiceStatus", () => {
   const getVoices = vi.fn<() => SpeechSynthesisVoice[]>();
 
@@ -147,6 +180,7 @@ describe("getVoiceStatus", () => {
 describe("useSpeech", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it("does not report playing until the speech engine starts and ignores overlapping play requests", () => {
@@ -165,6 +199,44 @@ describe("useSpeech", () => {
     act(() => utterances[0].onstart?.());
     expect(result.current.status).toBe("playing");
     unmount();
+  });
+
+  it("still speaks with the requested locale before the browser exposes voices", () => {
+    const { speechSynthesis, utterances } = stubSpeechSynthesis([]);
+    const { result, unmount } = renderHook(() => useSpeech("Xin chào.", "vi"));
+
+    act(() => result.current.play());
+
+    expect(speechSynthesis.speak).toHaveBeenCalledOnce();
+    expect(utterances[0].lang).toBe("vi-VN");
+    expect(result.current.voiceStatus).toBe("unknown");
+    expect(result.current.status).toBe("starting");
+    unmount();
+  });
+
+  it("reports a missing voice when the speech engine never starts", () => {
+    vi.useFakeTimers();
+    try {
+      const { speechSynthesis } = stubSpeechSynthesis([
+        { lang: "en-US" } as SpeechSynthesisVoice,
+      ]);
+      const { result, unmount } = renderHook(() => useSpeech("Hello.", "en"));
+
+      act(() => result.current.play());
+      expect(result.current.status).toBe("starting");
+
+      act(() => {
+        vi.advanceTimersByTime(5_000);
+      });
+
+      expect(result.current.status).toBe("idle");
+      expect(result.current.voiceStatus).toBe("unavailable");
+      expect(result.current.error).toMatch(/^Hiện giờ chưa có voice\./u);
+      expect(speechSynthesis.cancel).toHaveBeenCalled();
+      unmount();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("stops the current utterance and queue when the language changes", () => {
@@ -248,6 +320,51 @@ describe("useSpeech", () => {
     act(() => utterances[0].onstart?.());
     expect(hook.result.current.status).toBe("idle");
     hook.unmount();
+  });
+
+  it("uses cloud TTS when no device voice matches and a slug is available", () => {
+    vi.stubEnv("VITE_DEMO_MODE", "false");
+    stubSpeechSynthesis([{ lang: "fr-FR" } as SpeechSynthesisVoice]);
+    const audioInstances = stubAudio();
+    const hook = renderHook(() => useSpeech("Hello.", "en", "tank-001"));
+
+    act(() => hook.result.current.play());
+
+    expect(audioInstances).toHaveLength(1);
+    expect(audioInstances[0].src).toBe(
+      "/api/tts/tank-001?lang=en",
+    );
+    expect(audioInstances[0].play).toHaveBeenCalledOnce();
+    expect(hook.result.current.voiceStatus).toBe("available");
+    expect(hook.result.current.status).toBe("starting");
+
+    act(() => audioInstances[0].onplaying?.());
+    expect(hook.result.current.status).toBe("playing");
+    hook.unmount();
+  });
+
+  it("falls back to cloud TTS when the device engine never starts", () => {
+    vi.stubEnv("VITE_DEMO_MODE", "false");
+    vi.useFakeTimers();
+    try {
+      stubSpeechSynthesis([{ lang: "en-US" } as SpeechSynthesisVoice]);
+      const audioInstances = stubAudio();
+      const hook = renderHook(() => useSpeech("Hello.", "en", "tank-001"));
+
+      act(() => hook.result.current.play());
+      expect(audioInstances).toHaveLength(0);
+
+      act(() => {
+        vi.advanceTimersByTime(5_000);
+      });
+
+      expect(audioInstances).toHaveLength(1);
+      expect(audioInstances[0].play).toHaveBeenCalledOnce();
+      expect(hook.result.current.status).toBe("starting");
+      hook.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("explains when the browser blocks speech playback", () => {

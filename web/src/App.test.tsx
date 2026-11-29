@@ -298,8 +298,25 @@ describe("artifact detail page", () => {
     expect(screen.getByText("This tank served during the war.")).toBeTruthy();
   });
 
-  it("shows the exact missing-voice message when the engine reports voice-unavailable", async () => {
+  it("falls back to cloud audio when the engine reports voice-unavailable", async () => {
     let utterance: SpeechSynthesisUtterance | undefined;
+    let audioSrc: string | null = null;
+    const audioPlay = vi.fn(() => Promise.resolve());
+    class MockAudio {
+      onplaying: (() => void) | null = null;
+      onpause: (() => void) | null = null;
+      onended: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+
+      constructor(src: string) {
+        audioSrc = src;
+      }
+
+      play = audioPlay;
+      pause(): void {}
+      removeAttribute(): void {}
+      load(): void {}
+    }
     const speechSynthesis = {
       getVoices: vi.fn(() => [{ lang: "en-US" } as SpeechSynthesisVoice]),
       addEventListener: vi.fn(),
@@ -326,6 +343,7 @@ describe("artifact detail page", () => {
     ));
     vi.stubGlobal("speechSynthesis", speechSynthesis);
     vi.stubGlobal("SpeechSynthesisUtterance", MockSpeechSynthesisUtterance);
+    vi.stubGlobal("Audio", MockAudio);
 
     renderApp("/artifacts/tank-001?lang=en");
     fireEvent.click(
@@ -343,11 +361,13 @@ describe("artifact detail page", () => {
       ),
     );
 
+    await waitFor(() => expect(audioPlay).toHaveBeenCalledOnce());
+    expect(audioSrc).toBe("/api/tts/tank-001?lang=en");
     expect(
-      await screen.findByText(
+      screen.queryByText(
         "Thiết bị chưa có giọng đọc cho ngôn ngữ này. Hãy cài voice trong cài đặt hệ điều hành.",
       ),
-    ).toBeTruthy();
+    ).toBeNull();
     expect(screen.getByText("This tank served during the war.")).toBeTruthy();
   });
 });

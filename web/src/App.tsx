@@ -428,7 +428,11 @@ function ArtifactDetailContent({ artifact }: ArtifactDetailContentProps) {
   const paragraphs = translation.content
     .split(/(?<=[.!?])\s+/u)
     .filter((paragraph) => paragraph.trim().length > 0);
-  const speech = useSpeech(translation.content, translation.language_code);
+  const speech = useSpeech(
+    translation.content,
+    translation.language_code,
+    artifact.slug,
+  );
 
   return (
     <article className="artifact-detail">
@@ -501,7 +505,7 @@ function ArtifactDetailContent({ artifact }: ArtifactDetailContentProps) {
             </p>
           ) : speech.voiceStatus === "unknown" ? (
             <p className="speech-message" role="status">
-              Chưa xác định được giọng đọc. Bạn vẫn có thể thử phát thuyết minh.
+              Thiết bị chưa báo giọng đọc. Nhấn “Nghe thuyết minh” để thử phát.
             </p>
           ) : null}
           {speech.error && speech.voiceStatus !== "unavailable" && (
