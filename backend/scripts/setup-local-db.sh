@@ -52,8 +52,17 @@ done
 echo "Đã áp dụng các migration."
 
 psql_run < "${ROOT}/src/db/seed.sql" >/dev/null
+
+# seed.sql chèn các bản nháp ảnh placeholder sau khi vòng migration ảnh đã chạy.
+# Apply lại 2 migration ảnh để bản ghi mới nhận ảnh đã được xác nhận quyền dùng.
+for image_migration in \
+  migrate-2026-11-29-local-artifact-images.sql \
+  migrate-2026-11-29-official-artifact-images.sql; do
+  psql_run < "${ROOT}/src/db/${image_migration}" >/dev/null
+done
+
 psql_run < "${ROOT}/src/db/seed-map.sql" >/dev/null
-echo "Đã nạp seed và seed bản đồ 3 tầng."
+echo "Đã nạp seed, cập nhật ảnh đã duyệt và seed bản đồ 3 tầng."
 
 # Xuất bản dữ liệu mẫu để API/web/mobile đọc được.
 psql_run >/dev/null <<'SQL'

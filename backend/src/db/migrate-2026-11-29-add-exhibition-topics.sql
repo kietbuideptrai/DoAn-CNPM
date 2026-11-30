@@ -216,4 +216,7 @@ FROM (VALUES
   ('chu-de-dien-bien-phu-cauchetier', 'zone-1', 700, 110),
   ('chu-de-mien-bac-1965-felix-greene', 'zone-1', 900, 110)
 ) AS positions(slug, zone_id, map_x, map_y)
-WHERE artifacts.slug = positions.slug;
+WHERE artifacts.slug = positions.slug
+  -- Bản đồ 3 tầng được seed ở seed-map.sql; bỏ qua nếu khu chưa tồn tại
+  -- (database cũ chạy lại migration theo thứ tự tên file).
+  AND EXISTS (SELECT 1 FROM museum_zones WHERE id = positions.zone_id);

@@ -47,6 +47,7 @@ cáo; không thay thế kiểm thử trên thiết bị thật hoặc nghiệm t
 | P8-02 — Ảnh/bằng chứng bổ sung (#29) | **Đạt phần web/API**: 13 ảnh, JSON AC-19…AC-28, responsive 5 viewport; mobile/screen reader thật Blocked | [P8-02-supplemental-evidence.md](./P8-02-supplemental-evidence.md) |
 | P8-04 — Chốt cuối 29/11 (#31) | **Đạt (lịch sử)**: backend 45/45 + build, web 92/92 + build, mobile typecheck/lint; demo admin→map→analytics→xóa chạy được | [P8-04-final-verification-2026-11-29.md](./P8-04-final-verification-2026-11-29.md) |
 | P8-05 — Đối chiếu dữ liệu/tài liệu 30/11 | **Đạt (code/docs)**: backend 53/53, web 98/98, mobile typecheck/lint; 25 mục, 3 tầng/13 khu; chưa gọi live DB và thiết bị thật vẫn Blocked | [P8-05-data-docs-sync-2026-11-30.md](./P8-05-data-docs-sync-2026-11-30.md) |
+| P8-06 — E2E bộ dữ liệu 25 mục | **Đạt**: API local 36/36, Supabase non-prod 36/36 (chỉ đọc), browser Chromium 13/13, độ trễ API đã đo; thiết bị thật/production vẫn Blocked | [P8-06-e2e-25-items.md](./P8-06-e2e-25-items.md) |
 
 ## Lỗi phát hiện và đã sửa
 
@@ -57,6 +58,18 @@ cáo; không thay thế kiểm thử trên thiết bị thật hoặc nghiệm t
 2. **Nhãn `aria-label` trên `div` không có role** — `web/src/App.tsx`.
    `.available-languages` dùng `aria-label` nhưng là `div` không role. Đã thêm
    `role="group"` để nhãn được công bố đúng.
+3. **Setup local DB gãy khi chạy lại trên database cũ** — migration 29/11 gán
+   `zone_id` trước khi có khu 3 tầng. Đã thêm điều kiện `EXISTS` theo khu, để
+   `seed-map.sql` gán vị trí cuối cùng.
+4. **`seed.sql` không chạy được trên database mới** — 55 dòng cuối thiếu dấu
+   phẩy/hai dấu `',)`. Đã sửa cú pháp, giữ `ON CONFLICT DO NOTHING`.
+5. **Ảnh đã duyệt không áp dụng cho database mới** — migration ảnh chạy trước
+   khi `seed.sql` chèn bản nháp. `setup-local-db.sh` và `setup-supabase.ts` đã
+   apply lại 2 migration ảnh sau khi seed.
+6. **Map vẽ 27 ghim cho 25 hiện vật** — hiện vật trong khu `service` (`zone-5`)
+   bị gom vào nhóm chung rồi lặp trên ba tầng. Đã gom theo mọi khu đã biết, chỉ
+   vẽ nhóm không rõ khu trên tầng đầu, kèm regression test. Chi tiết trong
+   [P8-06](./P8-06-e2e-25-items.md#7-lỗi-phát-hiện-và-đã-sửa-khi-dựng-kịch-bản).
 
 ## Bằng chứng
 
@@ -68,6 +81,10 @@ cáo; không thay thế kiểm thử trên thiết bị thật hoặc nghiệm t
 - `evidence/P8-02/P8-02-evidence.json`: kết quả AC-19…AC-28, thông báo dialog,
   số liệu responsive và giới hạn thiết bị.
 - `evidence/P8-02/*.png`: 13 ảnh admin/login/form/xóa/analytics/map ở 5 viewport.
+- `evidence/P8-06-25-items-api.json`: 36 case API-level local cho 25 mục/125 bản dịch.
+- `evidence/P8-06-browser.json` + `evidence/P8-06/*.png`: 13 case Chromium và ảnh chụp.
+- `evidence/P8-06-supabase-nonprod.json`: 36 case read-only trên Supabase non-production.
+- `evidence/P8-06-network-performance.json`: p50/p95 5 endpoint local vs Supabase non-prod.
 
 ## Giới hạn
 

@@ -27,7 +27,11 @@ phương án dự phòng.
    trạng thái xuất bản hay bản dịch đã có. `seed-map.sql` đồng bộ lại 3 tầng,
    2 cổng, 9 tiện ích, 13 khu và 25 tọa độ theo `shared/demoMuseumMap.ts`; script
    cập nhật tọa độ của các slug seed và xóa các khu của sơ đồ 1 tầng cũ. Chạy lại
-   nhiều lần không nhân bản.
+   nhiều lần không nhân bản. Vì `seed.sql` chèn bản nháp sau vòng migration ảnh,
+   `setup:supabase` và `setup-local-db.sh` apply lại hai migration
+   `*-local-artifact-images.sql` và `*-official-artifact-images.sql` ngay sau
+   `seed.sql` để ảnh đã duyệt có mặt trên database mới. Nếu chạy thủ công, làm
+   tương tự trước khi chạy `seed-map.sql`.
 5. Chạy `npm run seed:admin` và `npm run seed:analytics` từ `backend/`, với
    credentials lấy từ secret store; `setup:supabase` đã gồm cả hai bước này.
 6. Kiểm tra bằng các file `verify-*.sql` (chỉ đọc) và gọi `/api/health`,

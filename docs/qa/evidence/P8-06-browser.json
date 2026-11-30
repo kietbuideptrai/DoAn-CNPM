@@ -1,0 +1,353 @@
+{
+  "generatedAt": "2026-11-30T09:15:08.390Z",
+  "scope": "P8-06 browser E2E trên web production build, demo mode TẮT",
+  "environment": {
+    "browser": "Chromium 159.0.8154.6 (headless)",
+    "webUrl": "http://127.0.0.1:4173",
+    "apiBaseUrl": "http://127.0.0.1:3100",
+    "demoMode": false,
+    "dataset": "25 mục / 125 bản dịch / 3 tầng / 13 khu (PostgreSQL local)",
+    "playwrightModule": "/tmp/opencode/qa-harness/node_modules/playwright-core"
+  },
+  "summary": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0,
+    "pageErrors": 0
+  },
+  "pageErrors": [],
+  "cases": [
+    {
+      "id": "WEB-25-01",
+      "name": "Danh sách 25 mục tiếng Việt, ảnh thật",
+      "pass": true,
+      "startedAt": "2026-11-30T09:15:00.230Z",
+      "detail": {
+        "count": 25,
+        "summary": "25 hiện vật",
+        "images": 25,
+        "placeholders": [],
+        "path": "/artifacts?lang=vi"
+      }
+    },
+    {
+      "id": "WEB-25-02",
+      "name": "Đổi 5 ngôn ngữ vẫn giữ 25 mục",
+      "pass": true,
+      "startedAt": "2026-11-30T09:15:00.446Z",
+      "detail": {
+        "counts": {
+          "vi": 25,
+          "en": 25,
+          "zh": 25,
+          "ja": 25,
+          "ko": 25
+        },
+        "titlesByLanguage": {
+          "vi": "Bom BLU-82 (bom 7 tấn)",
+          "en": "155 mm howitzer",
+          "zh": "155毫米榴弹炮",
+          "ja": "155 mm榴弾砲",
+          "ko": "155mm 곡사포"
+        }
+      }
+    },
+    {
+      "id": "WEB-25-03",
+      "name": "Chi tiết 3 slug mẫu × 5 ngôn ngữ",
+      "pass": true,
+      "startedAt": "2026-11-30T09:15:00.796Z",
+      "detail": {
+        "checked": [
+          "a-1-skyraider/vi",
+          "a-1-skyraider/en",
+          "a-1-skyraider/zh",
+          "a-1-skyraider/ja",
+          "a-1-skyraider/ko",
+          "chu-de-hoi-niem/vi",
+          "chu-de-hoi-niem/en",
+          "chu-de-hoi-niem/zh",
+          "chu-de-hoi-niem/ja",
+          "chu-de-hoi-niem/ko",
+          "chu-de-mien-bac-1965-felix-greene/vi",
+          "chu-de-mien-bac-1965-felix-greene/en",
+          "chu-de-mien-bac-1965-felix-greene/zh",
+          "chu-de-mien-bac-1965-felix-greene/ja",
+          "chu-de-mien-bac-1965-felix-greene/ko"
+        ],
+        "requests": 15
+      }
+    },
+    {
+      "id": "WEB-25-04",
+      "name": "Tìm kiếm 'A-1' không phụ thuộc ngôn ngữ",
+      "pass": true,
+      "startedAt": "2026-11-30T09:15:01.657Z",
+      "detail": {
+        "language": "ko",
+        "query": "A-1",
+        "count": 1,
+        "href": "/artifacts/a-1-skyraider?lang=ko"
+      }
+    },
+    {
+      "id": "WEB-25-05",
+      "name": "Map 3 tầng/13 khu/25 ghim/9 tiện ích",
+      "pass": true,
+      "startedAt": "2026-11-30T09:15:01.864Z",
+      "detail": {
+        "floors": 3,
+        "zones": 13,
+        "pins": 25,
+        "uniqueSlugs": 25,
+        "facilities": 9,
+        "entrances": 2
+      }
+    },
+    {
+      "id": "WEB-25-06",
+      "name": "Ghim map khớp tọa độ API và mở đúng slug",
+      "pass": true,
+      "startedAt": "2026-11-30T09:15:02.575Z",
+      "detail": {
+        "checked": [
+          {
+            "slug": "a-1-skyraider",
+            "floorIndex": 0,
+            "x": 330,
+            "y": 505,
+            "left": 33,
+            "top": 84.1667
+          },
+          {
+            "slug": "chu-de-hoi-niem",
+            "floorIndex": 2,
+            "x": 800,
+            "y": 400,
+            "left": 80,
+            "top": 66.6667
+          },
+          {
+            "slug": "chu-de-mien-bac-1965-felix-greene",
+            "floorIndex": 2,
+            "x": 900,
+            "y": 110,
+            "left": 90,
+            "top": 18.3333
+          }
+        ]
+      }
+    },
+    {
+      "id": "WEB-25-07",
+      "name": "TTS giọng thiết bị (mô phỏng SpeechSynthesis)",
+      "pass": true,
+      "startedAt": "2026-11-30T09:15:03.589Z",
+      "detail": {
+        "states": [
+          "playing",
+          "paused",
+          "playing"
+        ],
+        "cancelBefore": 2,
+        "cancelAfter": 4,
+        "note": "SpeechSynthesis được mô phỏng trong Chromium; không phải bằng chứng TTS thiết bị thật."
+      }
+    },
+    {
+      "id": "WEB-25-08",
+      "name": "TTS cloud fallback khi xóa SpeechSynthesis",
+      "pass": true,
+      "startedAt": "2026-11-30T09:15:03.994Z",
+      "detail": {
+        "responses": [
+          {
+            "status": 200,
+            "contentType": "audio/mpeg",
+            "url": "/api/tts/a-1-skyraider?lang=vi"
+          }
+        ],
+        "note": "Fallback chạy trong Chromium có audio thật từ backend local."
+      }
+    },
+    {
+      "id": "WEB-25-09",
+      "name": "Lỗi chi tiết có Thử lại",
+      "pass": true,
+      "startedAt": "2026-11-30T09:15:04.308Z",
+      "detail": {
+        "errorHeading": "Không thể tải hiện vật",
+        "retrySucceeded": true
+      }
+    },
+    {
+      "id": "WEB-25-10",
+      "name": "Admin tạo, xuất bản, xóa hiện vật tạm",
+      "pass": true,
+      "startedAt": "2026-11-30T09:15:04.599Z",
+      "detail": {
+        "slug": "e2e-tam-1796030104600",
+        "createdId": "73273ee3-d4de-4792-b821-4e008ab73f74",
+        "published": true,
+        "inList": true,
+        "inMap": true
+      }
+    },
+    {
+      "id": "WEB-25-11",
+      "name": "Analytics đổi 30/7 ngày",
+      "pass": true,
+      "startedAt": "2026-11-30T09:15:05.439Z",
+      "detail": {
+        "count30": 30,
+        "count7": 7,
+        "note": "Số liệu 30 ngày đầu là dữ liệu demo; từ ngày bật ghi nhận là số liệu thật."
+      }
+    },
+    {
+      "id": "WEB-25-12",
+      "name": "Responsive 5 viewport × 3 trang",
+      "pass": true,
+      "startedAt": "2026-11-30T09:15:05.817Z",
+      "detail": {
+        "checked": 15,
+        "results": [
+          {
+            "width": 320,
+            "route": "/",
+            "scrollWidth": 320,
+            "innerWidth": 320
+          },
+          {
+            "width": 320,
+            "route": "/artifacts/a-1-skyraider?lang=vi",
+            "scrollWidth": 320,
+            "innerWidth": 320
+          },
+          {
+            "width": 320,
+            "route": "/map?lang=vi",
+            "scrollWidth": 320,
+            "innerWidth": 320
+          },
+          {
+            "width": 375,
+            "route": "/",
+            "scrollWidth": 375,
+            "innerWidth": 375
+          },
+          {
+            "width": 375,
+            "route": "/artifacts/a-1-skyraider?lang=vi",
+            "scrollWidth": 375,
+            "innerWidth": 375
+          },
+          {
+            "width": 375,
+            "route": "/map?lang=vi",
+            "scrollWidth": 375,
+            "innerWidth": 375
+          },
+          {
+            "width": 390,
+            "route": "/",
+            "scrollWidth": 390,
+            "innerWidth": 390
+          },
+          {
+            "width": 390,
+            "route": "/artifacts/a-1-skyraider?lang=vi",
+            "scrollWidth": 390,
+            "innerWidth": 390
+          },
+          {
+            "width": 390,
+            "route": "/map?lang=vi",
+            "scrollWidth": 390,
+            "innerWidth": 390
+          },
+          {
+            "width": 768,
+            "route": "/",
+            "scrollWidth": 768,
+            "innerWidth": 768
+          },
+          {
+            "width": 768,
+            "route": "/artifacts/a-1-skyraider?lang=vi",
+            "scrollWidth": 768,
+            "innerWidth": 768
+          },
+          {
+            "width": 768,
+            "route": "/map?lang=vi",
+            "scrollWidth": 768,
+            "innerWidth": 768
+          },
+          {
+            "width": 1440,
+            "route": "/",
+            "scrollWidth": 1440,
+            "innerWidth": 1440
+          },
+          {
+            "width": 1440,
+            "route": "/artifacts/a-1-skyraider?lang=vi",
+            "scrollWidth": 1440,
+            "innerWidth": 1440
+          },
+          {
+            "width": 1440,
+            "route": "/map?lang=vi",
+            "scrollWidth": 1440,
+            "innerWidth": 1440
+          }
+        ]
+      }
+    },
+    {
+      "id": "WEB-25-13",
+      "name": "Bàn phím tới list/ghim/nút nghe",
+      "pass": true,
+      "startedAt": "2026-11-30T09:15:07.975Z",
+      "detail": {
+        "focused": [
+          {
+            "url": "/artifacts?lang=vi",
+            "tabSteps": 8,
+            "ariaLabel": "Xem hiện vật: Bom BLU-82 (bom 7 tấn)",
+            "focusVisible": true,
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "boxShadow": "rgb(0, 95, 204) 0px 0px 0px 3px inset, rgb(255, 255, 255) 0px 0px 0px 6px inset"
+          },
+          {
+            "url": "/map?lang=vi",
+            "tabSteps": 10,
+            "ariaLabel": "Ghim 10: Thư của Thiếu tướng Phan Khắc Hy tại Thế giới ủng hộ Việt Nam kháng chiến",
+            "focusVisible": true,
+            "outlineStyle": "solid",
+            "outlineWidth": "3px",
+            "boxShadow": "rgba(0, 0, 0, 0.2) 0px 3px 10px 0px"
+          },
+          {
+            "url": "/artifacts/a-1-skyraider?lang=vi",
+            "tabSteps": 7,
+            "ariaLabel": "Nghe thuyết minh bằng Tiếng Việt",
+            "focusVisible": true,
+            "outlineStyle": "solid",
+            "outlineWidth": "3px",
+            "boxShadow": "none"
+          }
+        ],
+        "note": "Chỉ kiểm tra bàn phím/focus trong Chromium; chưa phải screen reader thật."
+      }
+    }
+  ],
+  "limits": [
+    "Không phải Supabase live/production.",
+    "WEB-25-07 mô phỏng SpeechSynthesis; TTS cloud WEB-25-08 dùng backend local.",
+    "Không có thiết bị thật/camera QR/VoiceOver/TalkBack/NVDA/Orca.",
+    "WEB-25-13 là bàn phím trong Chromium, không thay screen reader thật."
+  ]
+}

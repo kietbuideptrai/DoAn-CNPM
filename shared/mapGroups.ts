@@ -22,8 +22,10 @@ export interface GroupedMapArtifacts {
 }
 
 export function groupMapArtifacts(data: MuseumMapData): GroupedMapArtifacts {
-  const galleryZones = data.zones
-    .filter((zone) => zone.kind === "gallery")
+  // Khu kind="service" vẫn có thể chứa hiện vật (ví dụ zone-5). Nếu chỉ gom
+  // gallery, hiện vật đó rơi vào nhóm "Các khu vực khác" và bị vẽ lại trên mọi
+  // tầng. Gom theo mọi khu đã biết để mỗi ghim chỉ xuất hiện trên tầng của nó.
+  const orderedZones = data.zones
     .slice()
     .sort((first, second) =>
       first.sort_order - second.sort_order || first.id.localeCompare(second.id),
@@ -54,7 +56,7 @@ export function groupMapArtifacts(data: MuseumMapData): GroupedMapArtifacts {
     }
   }
 
-  for (const zone of galleryZones) {
+  for (const zone of orderedZones) {
     addGroup(
       zone,
       zone.name,

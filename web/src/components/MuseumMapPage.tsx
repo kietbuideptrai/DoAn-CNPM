@@ -81,12 +81,13 @@ function MapContent({ data, search, language }: MapContentProps) {
     (zone) => zone.floor_id === activeFloor?.id,
   );
   const visibleZoneIds = new Set(visibleZones.map((zone) => zone.id));
-  const visibleItems = items.filter(
-    ({ zone }) => zone === null || visibleZoneIds.has(zone.id),
-  );
-  const visibleGroups = groups.filter(
-    ({ zone }) => zone === null || visibleZoneIds.has(zone.id),
-  );
+  // Nhóm "Các khu vực khác" (zone_id không khớp khu nào) chỉ vẽ trên tầng đầu
+  // để không nhân đôi cùng một ghim qua các tab tầng.
+  const showUngrouped = activeFloor?.id === floors[0]?.id;
+  const isVisible = (zone: MuseumZone | null) =>
+    zone === null ? showUngrouped : visibleZoneIds.has(zone.id);
+  const visibleItems = items.filter(({ zone }) => isVisible(zone));
+  const visibleGroups = groups.filter(({ zone }) => isVisible(zone));
   const facilities = data.facilities.filter(
     (facility) => facility.floor_id === activeFloor?.id,
   );

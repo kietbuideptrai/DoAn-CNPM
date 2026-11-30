@@ -141,6 +141,10 @@ async function main(): Promise<void> {
   }
 
   await runSqlFile("seed.sql");
+  // seed.sql chèn các bản nháp placeholder sau vòng migration ảnh ở trên.
+  // Apply lại để bản ghi mới nhận ảnh đã được xác nhận quyền dùng.
+  await runSqlFile("migrate-2026-11-29-local-artifact-images.sql");
+  await runSqlFile("migrate-2026-11-29-official-artifact-images.sql");
   await runSqlFile("seed-map.sql");
   runNpmScript("seed:admin");
   runNpmScript("seed:analytics");

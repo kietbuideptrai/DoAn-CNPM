@@ -80,4 +80,7 @@ FROM (VALUES
   ('thu-phan-khac-hy', 'zone-10', 400, 230),
   ('thu-xuan-thanh', 'zone-10', 400, 350)
 ) AS positions(slug, zone_id, map_x, map_y)
-WHERE artifacts.slug = positions.slug;
+WHERE artifacts.slug = positions.slug
+  -- Bản đồ 3 tầng được seed ở seed-map.sql; bỏ qua nếu khu chưa tồn tại
+  -- (database cũ chạy lại migration theo thứ tự tên file).
+  AND EXISTS (SELECT 1 FROM museum_zones WHERE id = positions.zone_id);

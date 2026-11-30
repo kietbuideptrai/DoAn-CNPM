@@ -1,0 +1,213 @@
+{
+  "generatedAt": "2026-11-30T09:16:30.028Z",
+  "scope": "P8-06 đo độ trễ API không throttle/mock; GET-only",
+  "environment": {
+    "node": "v22.23.1",
+    "runsPerEndpoint": 7,
+    "warmupPerEndpoint": 1,
+    "note": "Loopback tới backend; phần Supabase đi tiếp qua internet tới project non-production. Không phải production."
+  },
+  "targets": [
+    {
+      "id": "local-postgres",
+      "label": "Backend local → PostgreSQL 16 local (loopback)",
+      "baseUrl": "http://127.0.0.1:3100",
+      "production": false,
+      "endpoints": [
+        {
+          "endpoint": "health",
+          "path": "/api/health",
+          "stats": {
+            "samples": 7,
+            "minMs": 2.48,
+            "p50Ms": 2.61,
+            "p95Ms": 3.75,
+            "maxMs": 3.75,
+            "avgMs": 2.9
+          },
+          "statuses": [
+            200
+          ],
+          "bytes": [
+            57
+          ]
+        },
+        {
+          "endpoint": "artifact-list",
+          "path": "/api/artifacts?lang=vi",
+          "stats": {
+            "samples": 7,
+            "minMs": 2.51,
+            "p50Ms": 2.81,
+            "p95Ms": 3.71,
+            "maxMs": 3.71,
+            "avgMs": 2.91
+          },
+          "statuses": [
+            200
+          ],
+          "bytes": [
+            6877
+          ]
+        },
+        {
+          "endpoint": "artifact-detail",
+          "path": "/api/artifacts/a-1-skyraider?lang=vi",
+          "stats": {
+            "samples": 7,
+            "minMs": 1.39,
+            "p50Ms": 2.14,
+            "p95Ms": 2.33,
+            "maxMs": 2.33,
+            "avgMs": 2.05
+          },
+          "statuses": [
+            200
+          ],
+          "bytes": [
+            665
+          ]
+        },
+        {
+          "endpoint": "museum-map",
+          "path": "/api/museum/map?lang=vi",
+          "stats": {
+            "samples": 7,
+            "minMs": 2.27,
+            "p50Ms": 3.26,
+            "p95Ms": 5.7,
+            "maxMs": 5.7,
+            "avgMs": 3.69
+          },
+          "statuses": [
+            200
+          ],
+          "bytes": [
+            17671
+          ]
+        },
+        {
+          "endpoint": "zones",
+          "path": "/api/museum/zones",
+          "stats": {
+            "samples": 7,
+            "minMs": 1.89,
+            "p50Ms": 2.04,
+            "p95Ms": 2.55,
+            "maxMs": 2.55,
+            "avgMs": 2.16
+          },
+          "statuses": [
+            200
+          ],
+          "bytes": [
+            6726
+          ]
+        }
+      ]
+    },
+    {
+      "id": "supabase-nonprod",
+      "label": "Backend local → Supabase project non-production qua internet",
+      "baseUrl": "http://127.0.0.1:3101",
+      "production": false,
+      "endpoints": [
+        {
+          "endpoint": "health",
+          "path": "/api/health",
+          "stats": {
+            "samples": 7,
+            "minMs": 105.57,
+            "p50Ms": 107.13,
+            "p95Ms": 109.72,
+            "maxMs": 109.72,
+            "avgMs": 107.57
+          },
+          "statuses": [
+            200
+          ],
+          "bytes": [
+            57
+          ]
+        },
+        {
+          "endpoint": "artifact-list",
+          "path": "/api/artifacts?lang=vi",
+          "stats": {
+            "samples": 7,
+            "minMs": 107.87,
+            "p50Ms": 109.78,
+            "p95Ms": 112.03,
+            "maxMs": 112.03,
+            "avgMs": 109.84
+          },
+          "statuses": [
+            200
+          ],
+          "bytes": [
+            6877
+          ]
+        },
+        {
+          "endpoint": "artifact-detail",
+          "path": "/api/artifacts/a-1-skyraider?lang=vi",
+          "stats": {
+            "samples": 7,
+            "minMs": 107.25,
+            "p50Ms": 110.52,
+            "p95Ms": 116.14,
+            "maxMs": 116.14,
+            "avgMs": 110.99
+          },
+          "statuses": [
+            200
+          ],
+          "bytes": [
+            669
+          ]
+        },
+        {
+          "endpoint": "museum-map",
+          "path": "/api/museum/map?lang=vi",
+          "stats": {
+            "samples": 7,
+            "minMs": 106.07,
+            "p50Ms": 106.8,
+            "p95Ms": 108.72,
+            "maxMs": 108.72,
+            "avgMs": 106.98
+          },
+          "statuses": [
+            200
+          ],
+          "bytes": [
+            17671
+          ]
+        },
+        {
+          "endpoint": "zones",
+          "path": "/api/museum/zones",
+          "stats": {
+            "samples": 7,
+            "minMs": 106.17,
+            "p50Ms": 107.18,
+            "p95Ms": 109.4,
+            "maxMs": 109.4,
+            "avgMs": 107.77
+          },
+          "statuses": [
+            200
+          ],
+          "bytes": [
+            6726
+          ]
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Không đo production, không đo thiết bị/mạng di động thật.",
+    "Backend chạy cùng máy nên số liệu local chỉ là baseline, không đại diện người dùng thật.",
+    "Không gồm thời gian render trình duyệt; chỉ đo HTTP response đầy đủ."
+  ]
+}

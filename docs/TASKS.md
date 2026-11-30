@@ -51,10 +51,15 @@ bản đồ). Luồng chính vẫn là:
 
 ### P2 — Web và mobile dùng API thật
 
-- [ ] **P2-01** Chạy web với `VITE_DEMO_MODE=false`, kiểm tra danh sách, tìm kiếm, chi tiết, đổi ngôn ngữ, TTS, fallback, mất mạng/thử lại.
+- [x] **P2-01** Chạy web với `VITE_DEMO_MODE=false`, kiểm tra danh sách, tìm kiếm, chi tiết, đổi ngôn ngữ, TTS, fallback, mất mạng/thử lại.
   **Đạt khi:** các luồng chính chạy trên dữ liệu database, không có lỗi console.
-  Đã xác minh danh sách 8 hiện vật và chi tiết `ja` trên API thật
-  ([báo cáo](./qa/P2-01-web-real-api.md)); còn TTS/fallback/mất mạng. Bộ dữ liệu hiện đã mở rộng lên 25 mục, cần chạy lại E2E trên bộ mới.
+  Báo cáo gốc xác minh 8 hiện vật tại thời điểm chạy
+  ([P2-01](./qa/P2-01-web-real-api.md)); đã chạy lại toàn bộ luồng trên bộ 25 mục
+  với production build/demo mode tắt: list/search/detail/đổi ngôn ngữ
+  (WEB-25-01…04), TTS + fallback (07/08), chặn mạng + Thử lại (09), 0 `pageerror`.
+  Xem [P8-06](./qa/P8-06-e2e-25-items.md) và
+  [evidence](./qa/evidence/P8-06-browser.json). Chạy trên local/non-production,
+  chưa phải bản deploy (P3-03).
 - [ ] **P2-02** Chạy mobile qua Expo Go với `EXPO_PUBLIC_API_URL=http://<IP-LAN>:3000`; thực hiện 19 case trong [checklist mobile](../mobile/docs/MOBILE-TEST-CHECKLIST.md).
   **Đạt khi:** ghi Pass/Fail, model máy, phiên bản OS.
 - [ ] **P2-03** Kiểm thử thiết bị thật: quyền camera, QR đúng/sai, TTS native, VoiceOver/TalkBack.
@@ -292,7 +297,16 @@ Các số liệu trong báo cáo QA cũ vẫn đúng tại thời điểm chạy
 trạng thái hiện tại. Đối chiếu mã, migration, test/build và phạm vi còn Blocked
 xem [P8-05](./qa/P8-05-data-docs-sync-2026-11-30.md).
 
-Việc cần làm tiếp theo không đổi về bản chất: rà soát 125 bản dịch với biên tập
-viên, chạy E2E web/mobile trên bộ 25 mục, kiểm thử thiết bị thật (camera, TTS,
-VoiceOver/TalkBack) và đo hiệu năng trên mạng thật. Chưa có bằng chứng production
-mới nên không nâng các mục P2/P3 lên `Pass`.
+E2E bộ 25 mục đã chạy xong ở ba tầng: API local **36/36**, Supabase
+**non-production** **36/36** (chỉ đọc), browser Chromium **13/13** với production
+build/demo mode tắt. Độ trễ API cũng được đo (5 endpoint, local so với Supabase
+non-prod). Xem [P8-06](./qa/P8-06-e2e-25-items.md) và các file evidence trong
+[`docs/qa/evidence/`](./qa/evidence/). Kịch bản phát hiện và sửa 3 lỗi setup
+database (FK migration, cú pháp `seed.sql`, thứ tự migration ảnh) cùng 1 lỗi UI
+(map lặp ghim hiện vật ở khu `service`).
+
+Việc còn lại: rà soát 125 bản dịch với biên tập viên, kiểm thử trên thiết bị
+Android/iOS thật (camera QR, `expo-speech`, chạm ghim, TalkBack/VoiceOver/
+NVDA/Orca), chạy browser E2E trên môi trường production và đo hiệu năng trên
+mạng di động thật. Chưa có bằng chứng production hay screen reader thật nên
+không nâng các mục P2/P3 lên `Pass`.
