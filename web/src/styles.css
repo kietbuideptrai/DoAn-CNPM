@@ -1378,6 +1378,142 @@ p {
   height: 100%;
 }
 
+.map-overview {
+  margin-bottom: 20px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: #eef1ef;
+}
+
+.museum-map-overview-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.overview-header,
+.overview-footer {
+  fill: var(--color-green);
+}
+
+.overview-canvas {
+  fill: #eef1ef;
+}
+
+.overview-title {
+  fill: #ffffff;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.overview-subtitle {
+  fill: #d6e7de;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+
+.overview-panel {
+  fill: #ffffff;
+  stroke: #c8d5cd;
+  stroke-width: 2;
+}
+
+.overview-panel-bar {
+  fill: #27483e;
+}
+
+.overview-panel-title {
+  fill: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.overview-zone {
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
+
+.overview-zone-number {
+  fill: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.overview-flow {
+  fill: none;
+  opacity: 0.55;
+  stroke: #d64b3f;
+  stroke-dasharray: 5 4;
+  stroke-width: 2;
+}
+
+.overview-chip {
+  stroke: #ffffff;
+  stroke-width: 1;
+}
+
+.overview-chip-ticket {
+  fill: #f3c45a;
+}
+
+.overview-chip-utility {
+  fill: #d9e5de;
+}
+
+.overview-chip-text {
+  fill: #3d3526;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.overview-door {
+  stroke: #d07a2a;
+  stroke-width: 5;
+}
+
+.overview-door-text {
+  fill: #8a5a2b;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.overview-road {
+  fill: #6a7b73;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.overview-legend-title,
+.overview-legend-key,
+.overview-legend-label,
+.overview-legend-number {
+  fill: #ffffff;
+}
+
+.overview-legend-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.overview-legend-key {
+  font-size: 11px;
+}
+
+.overview-legend-number {
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.overview-legend-label {
+  font-size: 13px;
+}
+
 .map-wall {
   fill: none;
   stroke: #20312c;

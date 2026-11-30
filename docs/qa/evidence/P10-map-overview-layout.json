@@ -1,0 +1,90 @@
+{
+  "generatedAt": "2026-11-30T10:19:29.391Z",
+  "results": [
+    {
+      "viewport": {
+        "width": 320,
+        "height": 800
+      },
+      "pass": true,
+      "detail": {
+        "titleVi": true,
+        "titleEn": true,
+        "panels": 3,
+        "zones": 13,
+        "legendLabels": 13,
+        "legendOutside": 0,
+        "scrollWidth": 320,
+        "innerWidth": 320
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pass": true,
+      "detail": {
+        "titleVi": true,
+        "titleEn": true,
+        "panels": 3,
+        "zones": 13,
+        "legendLabels": 13,
+        "legendOutside": 0,
+        "scrollWidth": 390,
+        "innerWidth": 390
+      }
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "pass": true,
+      "detail": {
+        "titleVi": true,
+        "titleEn": true,
+        "panels": 3,
+        "zones": 13,
+        "legendLabels": 13,
+        "legendOutside": 0,
+        "scrollWidth": 768,
+        "innerWidth": 768
+      }
+    },
+    {
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "pass": true,
+      "detail": {
+        "titleVi": true,
+        "titleEn": true,
+        "panels": 3,
+        "zones": 13,
+        "legendLabels": 13,
+        "legendOutside": 0,
+        "scrollWidth": 1024,
+        "innerWidth": 1024
+      }
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "pass": true,
+      "detail": {
+        "titleVi": true,
+        "titleEn": true,
+        "panels": 3,
+        "zones": 13,
+        "legendLabels": 13,
+        "legendOutside": 0,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    }
+  ]
+}

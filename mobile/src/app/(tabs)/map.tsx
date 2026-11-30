@@ -9,6 +9,11 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  ZONE_LEGEND_COLORS,
+  zoneLegendColor,
+  zoneShortLabel,
+} from "../../../../shared/mapLegend";
 import { groupMapArtifacts } from "../../../../shared/mapGroups";
 import type {
   MapArtifactGroup,
@@ -106,9 +111,49 @@ function MapContent({ data }: { data: MuseumMapData }) {
   const facilities = data.facilities.filter(
     (facility) => facility.floor_id === activeFloor?.id,
   );
+  const legendZones = [...data.zones].sort(
+    (first, second) => first.zone_number - second.zone_number,
+  );
 
   return (
     <>
+      <View style={styles.legendBlock}>
+        <Text style={styles.legendTitle}>
+          {language === "vi" ? "CHÚ THÍCH KHU VỰC" : "ZONE LEGEND"}
+        </Text>
+        <View style={styles.legendKeyRow}>
+          <View style={[styles.legendDot, { backgroundColor: ZONE_LEGEND_COLORS.gallery }]} />
+          <Text style={styles.legendKeyText}>
+            {language === "vi" ? "Khu cố định" : "Fixed galleries"}
+          </Text>
+          <View style={[styles.legendDot, { backgroundColor: ZONE_LEGEND_COLORS.service }]} />
+          <Text style={styles.legendKeyText}>
+            {language === "vi" ? "Phòng chức năng" : "Service rooms"}
+          </Text>
+        </View>
+        <ScrollView
+          contentContainerStyle={styles.legendRow}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+        >
+          {legendZones.map((zone) => (
+            <View key={zone.id} style={styles.legendChip}>
+              <View
+                style={[
+                  styles.legendNumber,
+                  { backgroundColor: zoneLegendColor(zone) },
+                ]}
+              >
+                <Text style={styles.legendNumberText}>{zone.zone_number}</Text>
+              </View>
+              <Text numberOfLines={1} style={styles.legendChipText}>
+                {zoneShortLabel(zone, language)}
+              </Text>
+            </View>
+          ))}
+        </ScrollView>
+      </View>
+
       {floors.length > 1 ? (
         <ScrollView
           horizontal
@@ -375,6 +420,16 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
   floorTabText: { color: colors.muted, fontSize: 14, fontWeight: "600" },
   floorTabTextActive: { color: colors.paper },
   flow: { marginBottom: 12, color: colors.muted, fontSize: 13, lineHeight: 19 },
+  legendBlock: { marginBottom: 14, padding: 12, borderWidth: 1, borderColor: colors.border, borderRadius: 12, backgroundColor: colors.paper },
+  legendTitle: { marginBottom: 8, color: colors.primary, fontSize: 14, fontWeight: "700" },
+  legendKeyRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 10 },
+  legendDot: { width: 10, height: 10, borderRadius: 5 },
+  legendKeyText: { marginRight: 8, color: colors.muted, fontSize: 12 },
+  legendRow: { gap: 8, paddingRight: 12 },
+  legendChip: { flexDirection: "row", alignItems: "center", gap: 6, maxWidth: 190, paddingHorizontal: 8, paddingVertical: 5, borderWidth: 1, borderColor: colors.border, borderRadius: 999 },
+  legendNumber: { width: 20, height: 20, alignItems: "center", justifyContent: "center", borderRadius: 10 },
+  legendNumberText: { color: colors.paper, fontSize: 11, fontWeight: "800" },
+  legendChipText: { color: colors.ink, fontSize: 12, fontWeight: "600" },
   infoBlock: { marginTop: 14 },
   infoTitle: { marginBottom: 8, color: colors.primary, fontSize: 15, fontWeight: "700" },
   infoRow: { marginBottom: 6, color: colors.muted, fontSize: 13, lineHeight: 19 },

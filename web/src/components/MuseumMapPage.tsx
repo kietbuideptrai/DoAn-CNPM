@@ -6,6 +6,7 @@ import { useMuseumMap } from "../hooks/useMuseumMap";
 import { groupMapArtifacts } from "../utils/mapGroups";
 import { ErrorState, LoadingState } from "./AsyncStates";
 import { MuseumMap } from "./MuseumMap";
+import { MuseumMapOverview } from "./MuseumMapOverview";
 
 export function MuseumMapPage() {
   const { language } = useLanguage();
@@ -60,6 +61,8 @@ function MapContent({ data, search, language }: MapContentProps) {
 
   return (
     <>
+      <MuseumMapOverview data={data} language={language} />
+
       {floors.length > 1 ? (
         <div aria-label="Chọn tầng" className="map-floor-tabs" role="tablist">
           {floors.map((floor) => {

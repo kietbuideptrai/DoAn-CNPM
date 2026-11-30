@@ -321,3 +321,11 @@ non-prod x58–x375 so với cold read; bundle production giảm 2,8% sau khi s�
 tree-shaking. Nghiệm thu: full-check 7/7 (web 100 test, backend 58 test, mobile
 typecheck/lint), browser E2E 13/13, API local và Supabase non-prod 36/36. Xem
 [P9](./qa/P9-performance-refactor.md). Thiết bị thật và production giữ `Blocked`.
+
+## 9. Bố cục bản đồ và chú thích 30/11/2026
+
+Web có khung tổng thể 2 cột (Tầng Trệt trái, Lầu 1/Lầu 2 phải) kèm chú thích
+1–13 ngắn, đỏ/xanh theo loại khu; mobile dùng chung nhãn/màu ở dạng thanh ngang.
+Dữ liệu, tab tầng và 25 ghim giữ nguyên. Nghiệm thu: full-check 7/7 (web 102
+test), browser E2E 13/13, layout 5 viewport không tràn ngang, API local 36/36.
+Xem [P10](./qa/P10-map-layout-legend.md). Thiết bị thật/production vẫn `Blocked`.

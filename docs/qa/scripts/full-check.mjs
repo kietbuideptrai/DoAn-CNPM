@@ -49,7 +49,9 @@ const report = {
   },
   results,
 };
-const out = path.join(REPO_ROOT, "docs/qa/evidence/P9-full-check.json");
+const out = process.env.OUT
+  ? path.resolve(process.env.OUT)
+  : path.join(REPO_ROOT, "docs/qa/evidence/P9-full-check.json");
 writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`);
 console.log(`Đã ghi ${out}`);
 process.exitCode = report.summary.failed ? 1 : 0;

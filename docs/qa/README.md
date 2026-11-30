@@ -49,6 +49,7 @@ cáo; không thay thế kiểm thử trên thiết bị thật hoặc nghiệm t
 | P8-05 — Đối chiếu dữ liệu/tài liệu 30/11 | **Đạt (code/docs)**: backend 53/53, web 98/98, mobile typecheck/lint; 25 mục, 3 tầng/13 khu; chưa gọi live DB và thiết bị thật vẫn Blocked | [P8-05-data-docs-sync-2026-11-30.md](./P8-05-data-docs-sync-2026-11-30.md) |
 | P8-06 — E2E bộ dữ liệu 25 mục | **Đạt**: API local 36/36, Supabase non-prod 36/36 (chỉ đọc), browser Chromium 13/13, độ trễ API đã đo; thiết bị thật/production vẫn Blocked | [P8-06-e2e-25-items.md](./P8-06-e2e-25-items.md) |
 | P9 — Tối ưu tốc độ & nén codebase | **Đạt một phần**: nguồn −34,8% (chưa tới 50%), cache API hit x58–x375 trên Supabase non-prod, bundle −2,8%; full-check 7/7, E2E 13/13, API 36/36 ×2 | [P9-performance-refactor.md](./P9-performance-refactor.md) |
+| P10 — Bố cục bản đồ & chú thích gọn | **Đạt**: khung tổng thể 2 cột trên web, chú thích 1–13 đỏ/xanh đồng bộ sang mobile; full-check 7/7 (web 102 test), E2E 13/13, layout 5 viewport, API 36/36; thiết bị thật vẫn Blocked | [P10-map-layout-legend.md](./P10-map-layout-legend.md) |
 
 ## Lỗi phát hiện và đã sửa
 
@@ -93,6 +94,10 @@ cáo; không thay thế kiểm thử trên thiết bị thật hoặc nghiệm t
 - `evidence/P9-api-cache-local.json` / `P9-api-cache-supabase.json`: cold vs warm p50.
 - `evidence/P9-shared-benchmark.json`: micro-benchmark hàm dùng chung.
 - `evidence/P9-bundle.json`: kích thước bundle sau khi khôi phục tree-shaking.
+- `evidence/P10-full-check.json`: 7/7 sau khi đổi bản đồ (web 102 test).
+- `evidence/P10-map-overview-browser.json` + `evidence/P10-map-overview/*.png`: 13 case Chromium với khung bản đồ mới.
+- `evidence/P10-map-overview-layout.json`: 5 viewport, 3 mặt bằng/13 khu/13 nhãn, không tràn ngang.
+- `evidence/P10-api-local.json`: 36/36 local sau khi đổi bản đồ.
 
 ## Giới hạn
 
