@@ -81,14 +81,7 @@ function normalizeTranslationHistoryItem(
     return null;
   }
 
-  return {
-    id: item.id,
-    sourceLanguage,
-    targetLanguage,
-    originalText: item.originalText,
-    translatedText: item.translatedText,
-    createdAt: item.createdAt,
-  };
+  return { id: item.id, sourceLanguage, targetLanguage, originalText: item.originalText, translatedText: item.translatedText, createdAt: item.createdAt, };
 }
 
 function normalizeTranslationLanguage(

@@ -112,14 +112,7 @@ export function LocalDataProvider({ children }: LocalDataProviderProps) {
   );
 
   const value = useMemo(
-    () => ({
-      isLoading,
-      favoriteSlugs,
-      historySlugs,
-      storageError,
-      toggleFavorite,
-      recordViewed,
-    }),
+    () => ({ isLoading, favoriteSlugs, historySlugs, storageError, toggleFavorite, recordViewed, }),
     [
       favoriteSlugs,
       historySlugs,

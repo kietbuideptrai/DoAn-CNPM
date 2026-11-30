@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-11-30T09:56:08.332Z",
+  "label": "supabase-nonprod",
+  "baseUrl": "http://127.0.0.1:3101",
+  "note": "cold = lần đầu cho key (truy vấn DB); warm = cache hit trong TTL 2s. Không đo production/thiết bị thật.",
+  "results": [
+    {
+      "endpoint": "artifact-list",
+      "path": "/api/artifacts?lang=vi",
+      "coldMs": 155.51,
+      "warmRuns": 20,
+      "warmP50Ms": 2.23,
+      "warmP95Ms": 3.46,
+      "speedupP50": 69.74
+    },
+    {
+      "endpoint": "artifact-detail",
+      "path": "/api/artifacts/a-1-skyraider?lang=vi",
+      "coldMs": 96.42,
+      "warmRuns": 20,
+      "warmP50Ms": 1.66,
+      "warmP95Ms": 2.12,
+      "speedupP50": 58.08
+    },
+    {
+      "endpoint": "museum-map",
+      "path": "/api/museum/map?lang=vi",
+      "coldMs": 750.28,
+      "warmRuns": 20,
+      "warmP50Ms": 2,
+      "warmP95Ms": 2.53,
+      "speedupP50": 375.14
+    },
+    {
+      "endpoint": "zones",
+      "path": "/api/museum/zones",
+      "coldMs": 110.34,
+      "warmRuns": 20,
+      "warmP50Ms": 1.66,
+      "warmP95Ms": 2.17,
+      "speedupP50": 66.47
+    }
+  ]
+}

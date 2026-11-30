@@ -6,6 +6,10 @@ import {
   isLanguage,
 } from "../services/artifacts.service";
 import type { Language } from "../services/artifacts.service";
+import { cached } from "../services/read-cache";
+
+// TTL ngắn: admin ghi xong invalidate ngay, TTL chỉ phòng trường hợp ghi ngoài API.
+const CACHE_TTL_MS = 2_000;
 
 export const artifactsRouter = Router();
 
@@ -18,7 +22,12 @@ artifactsRouter.get(
       throw new HttpError(400, "Tham số q không hợp lệ");
     }
 
-    response.json(await getArtifacts(language, query));
+    const items = await cached(
+      `artifacts:${language}:${query ?? ""}`,
+      CACHE_TTL_MS,
+      () => getArtifacts(language, query),
+    );
+    response.json(items);
   }),
 );
 
@@ -26,7 +35,11 @@ artifactsRouter.get(
   "/:slug",
   asyncHandler(async (request, response) => {
     const language = getRequestedLanguage(request.query.lang);
-    const artifact = await getArtifactBySlug(request.params.slug, language);
+    const artifact = await cached(
+      `artifact:${request.params.slug}:${language}`,
+      CACHE_TTL_MS,
+      () => getArtifactBySlug(request.params.slug, language),
+    );
     if (!artifact) {
       throw new HttpError(404, "Không tìm thấy hiện vật");
     }

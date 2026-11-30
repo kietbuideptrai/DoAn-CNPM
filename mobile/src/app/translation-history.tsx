@@ -144,85 +144,19 @@ const dateLocales = {
 
 function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
 return StyleSheet.create({
-  clearButton: {
-    minHeight: 44,
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "flex-end",
-    marginBottom: 12,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    backgroundColor: colors.paper,
-  },
-  clearButtonLabel: {
-    color: colors.error,
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  historyList: {
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    backgroundColor: colors.paper,
-  },
-  historyItem: {
-    padding: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-  languagePair: {
-    marginBottom: 8,
-    color: colors.muted,
-    fontSize: 12,
-  },
-  originalText: {
-    marginBottom: 4,
-    color: colors.ink,
-    fontSize: 15,
-  },
-  translatedText: {
-    marginBottom: 8,
-    color: colors.primary,
-    fontSize: 17,
-    fontWeight: "700",
-  },
-  dateText: {
-    color: colors.muted,
-    fontSize: 12,
-  },
-  feedback: {
-    minHeight: 190,
-    justifyContent: "center",
-    gap: 12,
-  },
-  feedbackText: {
-    color: colors.muted,
-    fontSize: 14,
-    textAlign: "center",
-  },
-  errorMessage: {
-    color: colors.error,
-    fontSize: 14,
-    lineHeight: 21,
-    textAlign: "center",
-  },
-  retryButton: {
-    minHeight: 44,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 10,
-    backgroundColor: colors.primary,
-  },
-  retryButtonLabel: {
-    color: colors.paper,
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  pressed: {
-    opacity: 0.75,
-  },
+  clearButton: { minHeight: 44, alignItems: "center", justifyContent: "center", alignSelf: "flex-end", marginBottom: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.border, borderRadius: 10, backgroundColor: colors.paper },
+  clearButtonLabel: { color: colors.error, fontSize: 14, fontWeight: "700" },
+  historyList: { overflow: "hidden", borderWidth: 1, borderColor: colors.border, borderRadius: 12, backgroundColor: colors.paper },
+  historyItem: { padding: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  languagePair: { marginBottom: 8, color: colors.muted, fontSize: 12 },
+  originalText: { marginBottom: 4, color: colors.ink, fontSize: 15 },
+  translatedText: { marginBottom: 8, color: colors.primary, fontSize: 17, fontWeight: "700" },
+  dateText: { color: colors.muted, fontSize: 12 },
+  feedback: { minHeight: 190, justifyContent: "center", gap: 12 },
+  feedbackText: { color: colors.muted, fontSize: 14, textAlign: "center" },
+  errorMessage: { color: colors.error, fontSize: 14, lineHeight: 21, textAlign: "center" },
+  retryButton: { minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: colors.primary },
+  retryButtonLabel: { color: colors.paper, fontSize: 14, fontWeight: "700" },
+  pressed: { opacity: 0.75 },
 });
 }

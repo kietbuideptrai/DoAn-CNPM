@@ -2,20 +2,28 @@ import { Router } from "express";
 import { asyncHandler, HttpError } from "../middleware/errors";
 import { isLanguage, type Language } from "../services/artifacts.service";
 import { getMuseumMap, getMuseumZones } from "../services/museum-map.service";
+import { cached } from "../services/read-cache";
+
+const CACHE_TTL_MS = 2_000;
 
 export const museumRouter = Router();
 
 museumRouter.get(
   "/zones",
   asyncHandler(async (_request, response) => {
-    response.json({ zones: await getMuseumZones() });
+    const zones = await cached("zones", CACHE_TTL_MS, () => getMuseumZones());
+    response.json({ zones });
   }),
 );
 
 museumRouter.get(
   "/map",
   asyncHandler(async (request, response) => {
-    response.json(await getMuseumMap(getRequestedLanguage(request.query.lang)));
+    const language = getRequestedLanguage(request.query.lang);
+    const map = await cached(`map:${language}`, CACHE_TTL_MS, () =>
+      getMuseumMap(language),
+    );
+    response.json(map);
   }),
 );
 

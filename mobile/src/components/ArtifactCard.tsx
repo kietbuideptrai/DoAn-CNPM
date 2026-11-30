@@ -40,41 +40,12 @@ export function ArtifactCard({ artifact, onPress }: ArtifactCardProps) {
 
 function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
   return StyleSheet.create({
-  card: {
-    overflow: "hidden",
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 14,
-    backgroundColor: colors.paper,
-  },
-  pressed: {
-    opacity: 0.82,
-  },
-  image: {
-    width: "100%",
-    height: 190,
-    backgroundColor: colors.highlight,
-  },
-  content: {
-    padding: 16,
-  },
-  title: {
-    marginBottom: 7,
-    color: colors.ink,
-    fontSize: 19,
-    fontWeight: "700",
-  },
-  summary: {
-    marginBottom: 15,
-    color: colors.muted,
-    fontSize: 14,
-    lineHeight: 21,
-  },
-  linkText: {
-    color: colors.primary,
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  });
+  card: { overflow: "hidden", marginBottom: 16, borderWidth: 1, borderColor: colors.border, borderRadius: 14, backgroundColor: colors.paper },
+  pressed: { opacity: 0.82 },
+  image: { width: "100%", height: 190, backgroundColor: colors.highlight },
+  content: { padding: 16 },
+  title: { marginBottom: 7, color: colors.ink, fontSize: 19, fontWeight: "700" },
+  summary: { marginBottom: 15, color: colors.muted, fontSize: 14, lineHeight: 21 },
+  linkText: { color: colors.primary, fontSize: 14, fontWeight: "700" },
+});
 }

@@ -1,10 +1,5 @@
 import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
+  createContext, useCallback, useContext, useEffect, useMemo, useState,
 } from "react";
 import type { ReactNode } from "react";
 import { useLocation, useSearchParams } from "react-router";
@@ -15,22 +10,16 @@ interface LanguageContextValue {
   language: Language;
   setLanguage: (language: Language) => void;
 }
+interface LanguageProviderProps { children: ReactNode }
 
 const STORAGE_KEY = "language";
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-interface LanguageProviderProps {
-  children: ReactNode;
-}
-
 function getInitialLanguage(): Language {
   const urlLanguage = new URLSearchParams(window.location.search).get("lang");
-  if (isLanguageCode(urlLanguage)) {
-    return urlLanguage;
-  }
-
-  const savedLanguage = window.localStorage.getItem(STORAGE_KEY);
-  return isLanguageCode(savedLanguage) ? savedLanguage : "vi";
+  if (isLanguageCode(urlLanguage)) return urlLanguage;
+  const saved = window.localStorage.getItem(STORAGE_KEY);
+  return isLanguageCode(saved) ? saved : "vi";
 }
 
 export function LanguageProvider({ children }: LanguageProviderProps) {
@@ -45,45 +34,28 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
       window.localStorage.setItem(STORAGE_KEY, urlLanguage);
       return;
     }
-
-    const savedLanguage = window.localStorage.getItem(STORAGE_KEY);
-    const nextLanguage = isLanguageCode(savedLanguage) ? savedLanguage : "vi";
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    const nextLanguage = isLanguageCode(saved) ? saved : "vi";
     setLanguageState(nextLanguage);
-
     const nextSearchParams = new URLSearchParams(searchParams);
     nextSearchParams.set("lang", nextLanguage);
     setSearchParams(nextSearchParams, { replace: true });
   }, [location.pathname, location.search, searchParams, setSearchParams]);
 
-  const setLanguage = useCallback(
-    (nextLanguage: Language) => {
-      setLanguageState(nextLanguage);
-      window.localStorage.setItem(STORAGE_KEY, nextLanguage);
+  const setLanguage = useCallback((nextLanguage: Language): void => {
+    setLanguageState(nextLanguage);
+    window.localStorage.setItem(STORAGE_KEY, nextLanguage);
+    const nextSearchParams = new URLSearchParams(searchParams);
+    nextSearchParams.set("lang", nextLanguage);
+    setSearchParams(nextSearchParams);
+  }, [searchParams, setSearchParams]);
 
-      const nextSearchParams = new URLSearchParams(searchParams);
-      nextSearchParams.set("lang", nextLanguage);
-      setSearchParams(nextSearchParams);
-    },
-    [searchParams, setSearchParams],
-  );
-
-  const contextValue = useMemo(
-    () => ({ language, setLanguage }),
-    [language, setLanguage],
-  );
-
-  return (
-    <LanguageContext.Provider value={contextValue}>
-      {children}
-    </LanguageContext.Provider>
-  );
+  const contextValue = useMemo(() => ({ language, setLanguage }), [language, setLanguage]);
+  return <LanguageContext.Provider value={contextValue}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage(): LanguageContextValue {
   const context = useContext(LanguageContext);
-  if (!context) {
-    throw new Error("useLanguage must be used within a LanguageProvider");
-  }
-
+  if (!context) throw new Error("useLanguage must be used within a LanguageProvider");
   return context;
 }

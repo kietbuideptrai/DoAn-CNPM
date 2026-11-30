@@ -310,3 +310,14 @@ Android/iOS thật (camera QR, `expo-speech`, chạm ghim, TalkBack/VoiceOver/
 NVDA/Orca), chạy browser E2E trên môi trường production và đo hiệu năng trên
 mạng di động thật. Chưa có bằng chứng production hay screen reader thật nên
 không nâng các mục P2/P3 lên `Pass`.
+
+## 8. Tối ưu tốc độ và nén codebase 30/11/2026
+
+Đã refactor an toàn theo từng bước: nguồn TS/TSX (trừ test) giảm **14.946 →
+9.743 dòng (−34,8%)**, chưa đạt mục tiêu 50% và không ép thêm vì phần còn lại
+chủ yếu là nội dung bản dịch/i18n và màn hình mobile không có test hành vi. Thêm
+cache read-only TTL 2 giây có invalidate khi admin ghi: cache hit trên Supabase
+non-prod x58–x375 so với cold read; bundle production giảm 2,8% sau khi sửa
+tree-shaking. Nghiệm thu: full-check 7/7 (web 100 test, backend 58 test, mobile
+typecheck/lint), browser E2E 13/13, API local và Supabase non-prod 36/36. Xem
+[P9](./qa/P9-performance-refactor.md). Thiết bị thật và production giữ `Blocked`.

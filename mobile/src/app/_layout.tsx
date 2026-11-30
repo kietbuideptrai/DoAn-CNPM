@@ -203,88 +203,22 @@ function AppNavigator() {
 
 function createStartupStyles(colors: ReturnType<typeof useTheme>["colors"]) {
   return StyleSheet.create({
-    screen: {
-      flex: 1,
-      backgroundColor: colors.background,
-    },
-    content: {
-      flexGrow: 1,
-      justifyContent: "center",
-      paddingHorizontal: 24,
-      paddingVertical: 32,
-    },
-    title: {
-      marginBottom: 24,
-      color: colors.ink,
-      fontSize: 26,
-      fontWeight: "800",
-      textAlign: "center",
-    },
-    languageList: {
-      overflow: "hidden",
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: 14,
-      backgroundColor: colors.paper,
-    },
-    languageOption: {
-      minHeight: 56,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      paddingHorizontal: 18,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: colors.border,
-    },
-    selectedLanguageOption: {
-      backgroundColor: colors.highlight,
-    },
-    languageLabel: {
-      color: colors.ink,
-      fontSize: 17,
-    },
-    selectedLanguageLabel: {
-      color: colors.primary,
-      fontWeight: "700",
-    },
-    selectedMark: {
-      color: colors.primary,
-      fontSize: 20,
-      fontWeight: "700",
-    },
-    confirmButton: {
-      minHeight: 50,
-      alignItems: "center",
-      justifyContent: "center",
-      marginTop: 20,
-      borderRadius: 12,
-      backgroundColor: colors.primary,
-    },
-    confirmButtonText: {
-      color: colors.paper,
-      fontSize: 16,
-      fontWeight: "700",
-    },
-    disabledButton: {
-      opacity: 0.7,
-    },
-    pressed: {
-      opacity: 0.75,
-    },
-    welcomeContent: {
-      flex: 1,
-      alignItems: "center",
-      justifyContent: "center",
-      paddingHorizontal: 28,
-    },
-    welcomeText: {
-      color: colors.ink,
-      fontSize: 28,
-      fontWeight: "800",
-      lineHeight: 40,
-      textAlign: "center",
-    },
-  });
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 24, paddingVertical: 32 },
+  title: { marginBottom: 24, color: colors.ink, fontSize: 26, fontWeight: "800", textAlign: "center" },
+  languageList: { overflow: "hidden", borderWidth: 1, borderColor: colors.border, borderRadius: 14, backgroundColor: colors.paper },
+  languageOption: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 18, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  selectedLanguageOption: { backgroundColor: colors.highlight },
+  languageLabel: { color: colors.ink, fontSize: 17 },
+  selectedLanguageLabel: { color: colors.primary, fontWeight: "700" },
+  selectedMark: { color: colors.primary, fontSize: 20, fontWeight: "700" },
+  confirmButton: { minHeight: 50, alignItems: "center", justifyContent: "center", marginTop: 20, borderRadius: 12, backgroundColor: colors.primary },
+  confirmButtonText: { color: colors.paper, fontSize: 16, fontWeight: "700" },
+  disabledButton: { opacity: 0.7 },
+  pressed: { opacity: 0.75 },
+  welcomeContent: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
+  welcomeText: { color: colors.ink, fontSize: 28, fontWeight: "800", lineHeight: 40, textAlign: "center" },
+});
 }
 
 export default function RootLayout() {

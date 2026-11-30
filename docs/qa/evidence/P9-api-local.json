@@ -1,0 +1,458 @@
+{
+  "generatedAt": "2026-11-30T10:02:56.920Z",
+  "baseUrl": "http://127.0.0.1:3100",
+  "scope": "P8-06 API-level check cho bộ dữ liệu 25 mục",
+  "expected": {
+    "slugs": 25,
+    "languages": 5,
+    "detailRequests": 125
+  },
+  "summary": {
+    "total": 36,
+    "passed": 36,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 0
+  },
+  "warnings": [],
+  "cases": [
+    {
+      "name": "health: backend và database đều sẵn sàng",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "status": "ok",
+          "checks": {
+            "backend": "ok",
+            "database": "ok"
+          }
+        }
+      }
+    },
+    {
+      "name": "danh sách lang=vi",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "count": 25,
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "malformed": 0
+      }
+    },
+    {
+      "name": "danh sách lang=en",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "count": 25,
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "malformed": 0
+      }
+    },
+    {
+      "name": "danh sách lang=zh",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "count": 25,
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "malformed": 0
+      }
+    },
+    {
+      "name": "danh sách lang=ja",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "count": 25,
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "malformed": 0
+      }
+    },
+    {
+      "name": "danh sách lang=ko",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "count": 25,
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "malformed": 0
+      }
+    },
+    {
+      "name": "chi tiết a-1-skyraider (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết blu-82 (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết bom-cbu-55 (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết chu-de-che-do-lao-tu (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết chu-de-dien-bien-phu-cauchetier (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết chu-de-goro-nakamura (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết chu-de-hau-qua-da-cam (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết chu-de-hoi-niem (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết chu-de-ishikawa-bunyo (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết chu-de-khat-vong-hoa-binh (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết chu-de-mien-bac-1965-felix-greene (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết chu-de-nhung-su-that-lich-su (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết chu-de-the-gioi-ung-ho (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết chu-de-toi-ac-chien-tranh (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết chuong-cop-con-dao (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết f-5a (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết huy-hieu-beiheren (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết huy-hieu-sos (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết m48-patton (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết may-bay-a-37b (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết may-chem (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết phao-155mm (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết thu-phan-khac-hy (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết thu-xuan-thanh (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "chi tiết uh-1-huey (5 ngôn ngữ)",
+      "pass": true,
+      "detail": {
+        "vi": "ok",
+        "en": "ok",
+        "zh": "ok",
+        "ja": "ok",
+        "ko": "ok"
+      }
+    },
+    {
+      "name": "map: 3 tầng, 2 cổng, 9 tiện ích, 13 khu",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "floors": [
+          "ground_floor",
+          "first_floor",
+          "second_floor"
+        ],
+        "entrances": [
+          "vo-van-tan",
+          "le-quy-don"
+        ],
+        "facilities": 9,
+        "zones": [
+          "zone-1",
+          "zone-2",
+          "zone-3",
+          "zone-4",
+          "zone-5",
+          "zone-6",
+          "zone-7",
+          "zone-8",
+          "zone-9",
+          "zone-10",
+          "zone-11",
+          "zone-12",
+          "zone-13"
+        ],
+        "zoneNumbers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "badFacilities": []
+      }
+    },
+    {
+      "name": "map: 25 ghim có tọa độ, slug khớp danh sách",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "placed": 25,
+        "unplaced": [],
+        "unexpectedZoneOrCoordinates": []
+      }
+    },
+    {
+      "name": "zones: 13 khu có floor_id",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "count": 13
+      }
+    },
+    {
+      "name": "tìm kiếm 'A-1' trả cùng slug khi đổi ngôn ngữ",
+      "pass": true,
+      "detail": {
+        "vi": 200,
+        "ja": 200,
+        "viSlugs": [
+          "a-1-skyraider"
+        ],
+        "jaSlugs": [
+          "a-1-skyraider"
+        ]
+      }
+    },
+    {
+      "name": "tts: /api/tts trả audio/mpeg",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "contentType": "audio/mpeg",
+        "bytes": 150336
+      }
+    }
+  ]
+}

@@ -14,9 +14,7 @@ export function useArtifact(
   slug: string | undefined,
   language: Language,
 ): UseArtifactResult {
-  const [state, setState] = useState<AsyncData<ArtifactDetail>>({
-    status: "loading",
-  });
+  const [state, setState] = useState<AsyncData<ArtifactDetail>>({ status: "loading" });
   const [requestVersion, setRequestVersion] = useState(0);
 
   useEffect(() => {
@@ -28,38 +26,27 @@ export function useArtifact(
       });
       return;
     }
-
     const controller = new AbortController();
     setState({ status: "loading" });
-
     getArtifact(slug, language, controller.signal)
-      .then((data) => {
-        setState({ status: "success", data });
-      })
+      .then((data) => { setState({ status: "success", data }); })
       .catch((error: unknown) => {
-        if (controller.signal.aborted) {
-          return;
-        }
-
+        if (controller.signal.aborted) return;
         setState({
           status: "error",
           error: {
-            message:
-              error instanceof Error
-                ? error.message
-                : "Đã xảy ra lỗi khi tải hiện vật.",
+            message: error instanceof Error
+              ? error.message : "Đã xảy ra lỗi khi tải hiện vật.",
           },
           statusCode: error instanceof ApiRequestError ? error.status : null,
         });
       });
-
     return () => controller.abort();
   }, [slug, language, requestVersion]);
 
   const retry = useCallback(() => {
     setRequestVersion((version) => version + 1);
   }, []);
-
   return {
     state,
     isNotFound: state.status === "error" && state.statusCode === 404,

@@ -71,20 +71,8 @@ export function ArtifactImage({
 
 function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
   return StyleSheet.create({
-    placeholder: {
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.highlight,
-    },
-    placeholderMark: {
-      marginBottom: 8,
-      color: colors.muted,
-      fontSize: 28,
-    },
-    placeholderText: {
-      color: colors.muted,
-      fontSize: 13,
-      textAlign: "center",
-    },
-  });
+  placeholder: { alignItems: "center", justifyContent: "center", backgroundColor: colors.highlight },
+  placeholderMark: { marginBottom: 8, color: colors.muted, fontSize: 28 },
+  placeholderText: { color: colors.muted, fontSize: 13, textAlign: "center" },
+});
 }

@@ -51,31 +51,10 @@ export default function TabLayout() {
 
 function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
 return StyleSheet.create({
-  tabBar: {
-    height: 76,
-    paddingTop: 8,
-    paddingBottom: 8,
-    borderTopColor: colors.border,
-    backgroundColor: colors.paper,
-  },
-  tabItem: {
-    flex: 1,
-    paddingHorizontal: 0,
-  },
-  tabLabel: {
-    fontSize: 9,
-    fontWeight: "600",
-    textAlign: "center",
-  },
-  tabSymbol: {
-    width: 28,
-    height: 28,
-    textAlign: "center",
-    textAlignVertical: "center",
-    fontSize: 23,
-  },
-  tabSymbolFocused: {
-    fontWeight: "700",
-  },
+  tabBar: { height: 76, paddingTop: 8, paddingBottom: 8, borderTopColor: colors.border, backgroundColor: colors.paper },
+  tabItem: { flex: 1, paddingHorizontal: 0 },
+  tabLabel: { fontSize: 9, fontWeight: "600", textAlign: "center" },
+  tabSymbol: { width: 28, height: 28, textAlign: "center", textAlignVertical: "center", fontSize: 23 },
+  tabSymbolFocused: { fontWeight: "700" },
 });
 }

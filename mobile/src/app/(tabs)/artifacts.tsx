@@ -114,58 +114,14 @@ export default function ArtifactsScreen() {
 
 function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
 return StyleSheet.create({
-  listContent: {
-    flexGrow: 1,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 28,
-  },
-  fieldLabel: {
-    marginBottom: 8,
-    color: colors.ink,
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  searchInput: {
-    minHeight: 48,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    backgroundColor: colors.paper,
-    color: colors.ink,
-    fontSize: 16,
-  },
-  resultCount: {
-    marginTop: 10,
-    marginBottom: 16,
-    color: colors.muted,
-    fontSize: 13,
-  },
-  feedback: {
-    minHeight: 190,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-  },
-  feedbackText: {
-    color: colors.muted,
-    fontSize: 15,
-  },
-  errorState: {
-    gap: 14,
-  },
-  retryButton: {
-    minHeight: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 10,
-    backgroundColor: colors.primary,
-  },
-  retryButtonText: {
-    color: colors.paper,
-    fontSize: 15,
-    fontWeight: "700",
-  },
+  listContent: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 28 },
+  fieldLabel: { marginBottom: 8, color: colors.ink, fontSize: 14, fontWeight: "600" },
+  searchInput: { minHeight: 48, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.border, borderRadius: 10, backgroundColor: colors.paper, color: colors.ink, fontSize: 16 },
+  resultCount: { marginTop: 10, marginBottom: 16, color: colors.muted, fontSize: 13 },
+  feedback: { minHeight: 190, alignItems: "center", justifyContent: "center", gap: 12 },
+  feedbackText: { color: colors.muted, fontSize: 15 },
+  errorState: { gap: 14 },
+  retryButton: { minHeight: 48, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: colors.primary },
+  retryButtonText: { color: colors.paper, fontSize: 15, fontWeight: "700" },
 });
 }

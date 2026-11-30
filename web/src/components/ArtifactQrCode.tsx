@@ -7,7 +7,6 @@ interface ArtifactQrCodeProps {
   title: string;
   language: Language;
 }
-
 function isLoopbackHost(hostname: string): boolean {
   return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
 }
@@ -20,58 +19,34 @@ export function ArtifactQrCode({ slug, title, language }: ArtifactQrCodeProps) {
     const configuredBase = import.meta.env.VITE_PUBLIC_URL?.trim();
     const currentUrl = new URL(window.location.origin);
     const configuredUrl = configuredBase ? new URL(configuredBase) : null;
-    const shouldUseCurrentOrigin =
-      !configuredUrl ||
-      (isLoopbackHost(configuredUrl.hostname) &&
-        !isLoopbackHost(currentUrl.hostname));
-    const baseUrl = shouldUseCurrentOrigin
-      ? currentUrl.origin
-      : configuredUrl.origin;
+    const useCurrentOrigin = !configuredUrl ||
+      (isLoopbackHost(configuredUrl.hostname) && !isLoopbackHost(currentUrl.hostname));
+    const baseUrl = useCurrentOrigin ? currentUrl.origin : configuredUrl!.origin;
     const url = new URL(`/artifacts/${encodeURIComponent(slug)}`, baseUrl);
     url.searchParams.set("lang", language);
     return url.toString();
   }, [language, slug]);
 
   useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
+    if (!isOpen) return;
     let isCancelled = false;
     setQrDataUrl(null);
     setError(null);
     QRCode.toDataURL(artifactUrl, {
-      errorCorrectionLevel: "H",
-      margin: 2,
-      width: 224,
+      errorCorrectionLevel: "H", margin: 2, width: 224,
     })
-      .then((dataUrl) => {
-        if (!isCancelled) {
-          setQrDataUrl(dataUrl);
-        }
-      })
+      .then((dataUrl) => { if (!isCancelled) setQrDataUrl(dataUrl); })
       .catch(() => {
-        if (!isCancelled) {
-          setError("Không thể tạo mã QR. Vui lòng thử lại.");
-        }
+        if (!isCancelled) setError("Không thể tạo mã QR. Vui lòng thử lại.");
       });
-
-    return () => {
-      isCancelled = true;
-    };
+    return () => { isCancelled = true; };
   }, [artifactUrl, isOpen]);
 
   const qrHost = new URL(artifactUrl).hostname;
-  const requiresLanUrl = isLoopbackHost(qrHost);
-
   return (
     <div className="artifact-qr-control">
-      <button
-        aria-expanded={isOpen}
-        className="button button-qr"
-        onClick={() => setIsOpen((open) => !open)}
-        type="button"
-      >
+      <button aria-expanded={isOpen} className="button button-qr"
+        onClick={() => setIsOpen((open) => !open)} type="button">
         {isOpen ? "Ẩn mã QR" : "Hiện QR để quét"}
       </button>
       {isOpen ? (
@@ -85,7 +60,7 @@ export function ArtifactQrCode({ slug, title, language }: ArtifactQrCodeProps) {
             <p role="status">Đang tạo mã QR...</p>
           )}
           <a href={artifactUrl}>{artifactUrl}</a>
-          {requiresLanUrl ? (
+          {isLoopbackHost(qrHost) ? (
             <p className="artifact-qr-hint" role="note">
               Để điện thoại quét được, hãy mở web bằng địa chỉ IP LAN của máy tính
               hoặc đặt VITE_PUBLIC_URL thành địa chỉ đó rồi khởi động lại web.

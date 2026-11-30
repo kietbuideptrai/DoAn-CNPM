@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-11-30T10:01:58.826Z",
+  "note": "Micro-benchmark trong cùng process; không đại diện API/mạng/thiết bị thật.",
+  "results": [
+    {
+      "name": "getDemoArtifacts(vi) + tìm kiếm",
+      "iterations": 2000,
+      "beforeUsPerCall": 15.948,
+      "afterUsPerCall": 10.487,
+      "ratio": 1.52
+    },
+    {
+      "name": "getDemoArtifact(slug) 25 lần",
+      "iterations": 2000,
+      "beforeUsPerCall": 13.66,
+      "afterUsPerCall": 10.84,
+      "ratio": 1.26
+    },
+    {
+      "name": "getDemoMuseumMap(vi)",
+      "iterations": 2000,
+      "beforeUsPerCall": 9.545,
+      "afterUsPerCall": 7.462,
+      "ratio": 1.28
+    },
+    {
+      "name": "groupMapArtifacts(map)",
+      "iterations": 2000,
+      "beforeUsPerCall": 7.491,
+      "afterUsPerCall": 8.59,
+      "ratio": 0.87
+    }
+  ]
+}

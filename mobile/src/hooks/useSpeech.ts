@@ -3,13 +3,7 @@ import { Platform } from "react-native";
 import * as Speech from "expo-speech";
 import type { Language } from "../../../shared/types";
 
-const speechLocales: Record<Language, string> = {
-  vi: "vi-VN",
-  en: "en-US",
-  zh: "zh-CN",
-  ja: "ja-JP",
-  ko: "ko-KR",
-};
+const speechLocales: Record<Language, string> = { vi: "vi-VN", en: "en-US", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR", };
 
 export type SpeechStatus = "idle" | "speaking" | "paused";
 export type VoiceAvailability = "checking" | "available" | "unavailable";
@@ -70,10 +64,7 @@ export function useSpeech(text: string, language: Language): UseSpeechResult {
     setStatusState({ key: playbackKeyRef.current, status: "idle" });
     setErrorState({ key: playbackKeyRef.current, error: null });
     void stopRequest.catch(() => {
-      setErrorState({
-        key: playbackKeyRef.current,
-        error: "Không thể dừng thuyết minh trên thiết bị này.",
-      });
+      setErrorState({ key: playbackKeyRef.current, error: "Không thể dừng thuyết minh trên thiết bị này.", });
     });
   }, [cancelSpeech]);
 
@@ -98,19 +89,11 @@ export function useSpeech(text: string, language: Language): UseSpeechResult {
           voices.find(
             (voice) => voice.language.toLowerCase().split("-")[0] === languagePrefix,
           );
-        setVoiceResult({
-          locale,
-          availability: selectedVoice ? "available" : "unavailable",
-          identifier: selectedVoice?.identifier ?? null,
-        });
+        setVoiceResult({ locale, availability: selectedVoice ? "available" : "unavailable", identifier: selectedVoice?.identifier ?? null, });
       })
       .catch(() => {
         if (isActive) {
-          setVoiceResult({
-            locale,
-            availability: "unavailable",
-            identifier: null,
-          });
+          setVoiceResult({ locale, availability: "unavailable", identifier: null, });
         }
       });
 
@@ -145,36 +128,14 @@ export function useSpeech(text: string, language: Language): UseSpeechResult {
         return;
       }
 
-      Speech.speak(sentence, {
-        language: locale,
-        ...(voiceIdentifier ? { voice: voiceIdentifier } : {}),
-        onDone: () => {
-          if (activeRequestId !== requestId.current) {
-            return;
-          }
-          currentSentenceIndex.current += 1;
-          speakSentenceRef.current(activeRequestId);
-        },
-        onError: () => {
-          if (activeRequestId === requestId.current) {
-            setStatusState({ key: playbackKey, status: "idle" });
-            setErrorState({
-              key: playbackKey,
-              error: "Không thể phát thuyết minh trên thiết bị này.",
-            });
-          }
-        },
-      });
+      Speech.speak(sentence, { language: locale, ...(voiceIdentifier ? { voice: voiceIdentifier } : {}), onDone: () => { if (activeRequestId !== requestId.current) { return; } currentSentenceIndex.current += 1; speakSentenceRef.current(activeRequestId); }, onError: () => { if (activeRequestId === requestId.current) { setStatusState({ key: playbackKey, status: "idle" }); setErrorState({ key: playbackKey, error: "Không thể phát thuyết minh trên thiết bị này.", }); } }, });
     };
   }, [locale, playbackKey, voiceIdentifier]);
 
   const play = useCallback(() => {
     if (voiceAvailability !== "available") {
       if (voiceAvailability === "unavailable") {
-        setErrorState({
-          key: playbackKey,
-          error: "Hiện giờ chưa có voice",
-        });
+        setErrorState({ key: playbackKey, error: "Hiện giờ chưa có voice", });
       }
       return;
     }
@@ -202,10 +163,7 @@ export function useSpeech(text: string, language: Language): UseSpeechResult {
       .catch(() => {
         if (activeRequestId === requestId.current) {
           setStatusState({ key: playbackKey, status: "idle" });
-          setErrorState({
-            key: playbackKey,
-            error: "Không thể bắt đầu phát thuyết minh trên thiết bị này.",
-          });
+          setErrorState({ key: playbackKey, error: "Không thể bắt đầu phát thuyết minh trên thiết bị này.", });
         }
       });
   }, [playbackKey, text, voiceAvailability]);
@@ -221,18 +179,12 @@ export function useSpeech(text: string, language: Language): UseSpeechResult {
       androidPauseStop.current = stopCurrentSpeech;
       void stopCurrentSpeech.catch(() => {
         setStatusState({ key: playbackKey, status: "speaking" });
-        setErrorState({
-          key: playbackKey,
-          error: "Không thể tạm dừng thuyết minh trên thiết bị này.",
-        });
+        setErrorState({ key: playbackKey, error: "Không thể tạm dừng thuyết minh trên thiết bị này.", });
       });
     } else {
       void Speech.pause().catch(() => {
         setStatusState({ key: playbackKey, status: "speaking" });
-        setErrorState({
-          key: playbackKey,
-          error: "Không thể tạm dừng thuyết minh trên thiết bị này.",
-        });
+        setErrorState({ key: playbackKey, error: "Không thể tạm dừng thuyết minh trên thiết bị này.", });
       });
     }
     setStatusState({ key: playbackKey, status: "paused" });
@@ -257,10 +209,7 @@ export function useSpeech(text: string, language: Language): UseSpeechResult {
         .catch(() => {
           if (activeRequestId === requestId.current) {
             setStatusState({ key: playbackKey, status: "idle" });
-            setErrorState({
-              key: playbackKey,
-              error: "Không thể tiếp tục thuyết minh trên thiết bị này.",
-            });
+            setErrorState({ key: playbackKey, error: "Không thể tiếp tục thuyết minh trên thiết bị này.", });
           }
         });
       return;
@@ -268,24 +217,12 @@ export function useSpeech(text: string, language: Language): UseSpeechResult {
 
     void Speech.resume().catch(() => {
       setStatusState({ key: playbackKey, status: "idle" });
-      setErrorState({
-        key: playbackKey,
-        error: "Không thể tiếp tục thuyết minh trên thiết bị này.",
-      });
+      setErrorState({ key: playbackKey, error: "Không thể tiếp tục thuyết minh trên thiết bị này.", });
     });
     setStatusState({ key: playbackKey, status: "speaking" });
   }, [playbackKey, status]);
 
-  return {
-    status,
-    voiceAvailability,
-    error,
-    play,
-    pause,
-    resume,
-    stop,
-    recheckVoice,
-  };
+  return { status, voiceAvailability, error, play, pause, resume, stop, recheckVoice, };
 }
 
 function splitIntoSentences(content: string): string[] {

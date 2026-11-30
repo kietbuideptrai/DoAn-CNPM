@@ -161,14 +161,7 @@ const MUSEUM_ZONE_KINDS: MuseumZoneKind[] = [
   "service",
 ];
 
-const legacyFloor: MuseumFloor = {
-  id: "all",
-  name_vi: "Tất cả tầng",
-  name_en: "All floors",
-  flow_direction_vi: "",
-  flow_direction_en: "",
-  sort_order: 0,
-};
+const legacyFloor: MuseumFloor = { id: "all", name_vi: "Tất cả tầng", name_en: "All floors", flow_direction_vi: "", flow_direction_en: "", sort_order: 0, };
 
 function parseMuseumMap(response: unknown): MuseumMapData {
   if (
@@ -185,17 +178,7 @@ function parseMuseumMap(response: unknown): MuseumMapData {
   const floors = rawFloors.length > 0 ? rawFloors.map(parseFloor) : [legacyFloor];
   const legacyFloorId =
     floors.length === 1 && floors[0].id === "all" ? "all" : "";
-  const map: MuseumMapData = {
-    floors,
-    entrances: Array.isArray(body.entrances)
-      ? body.entrances.map(parseEntrance)
-      : [],
-    facilities: Array.isArray(body.facilities)
-      ? body.facilities.map(parseFacility)
-      : [],
-    zones: (body.zones as unknown[]).map((zone) => parseZone(zone, legacyFloorId)),
-    artifacts: (body.artifacts as unknown[]).map(parseArtifact),
-  };
+  const map: MuseumMapData = { floors, entrances: Array.isArray(body.entrances) ? body.entrances.map(parseEntrance) : [], facilities: Array.isArray(body.facilities) ? body.facilities.map(parseFacility) : [], zones: (body.zones as unknown[]).map((zone) => parseZone(zone, legacyFloorId)), artifacts: (body.artifacts as unknown[]).map(parseArtifact), };
 
   if (body.unplaced_artifacts !== undefined) {
     if (!Array.isArray(body.unplaced_artifacts)) {
@@ -219,20 +202,7 @@ function parseFloor(value: unknown): MuseumFloor {
     throw new ApiRequestError("Dữ liệu tầng từ máy chủ không đầy đủ.", null);
   }
 
-  return {
-    id: floor.id,
-    name_vi: floor.name_vi,
-    name_en: floor.name_en,
-    flow_direction_vi:
-      typeof floor.flow_direction_vi === "string"
-        ? floor.flow_direction_vi
-        : "",
-    flow_direction_en:
-      typeof floor.flow_direction_en === "string"
-        ? floor.flow_direction_en
-        : "",
-    sort_order: typeof floor.sort_order === "number" ? floor.sort_order : 0,
-  };
+  return { id: floor.id, name_vi: floor.name_vi, name_en: floor.name_en, flow_direction_vi: typeof floor.flow_direction_vi === "string" ? floor.flow_direction_vi : "", flow_direction_en: typeof floor.flow_direction_en === "string" ? floor.flow_direction_en : "", sort_order: typeof floor.sort_order === "number" ? floor.sort_order : 0, };
 }
 
 function parseEntrance(value: unknown): MuseumEntrance {
@@ -246,16 +216,7 @@ function parseEntrance(value: unknown): MuseumEntrance {
     throw new ApiRequestError("Dữ liệu cổng từ máy chủ không đầy đủ.", null);
   }
 
-  return {
-    id: entrance.id,
-    type_vi: entrance.type_vi,
-    type_en: entrance.type_en,
-    street: entrance.street,
-    nearby_vi: asStringArray(entrance.nearby_vi),
-    nearby_en: asStringArray(entrance.nearby_en),
-    sort_order:
-      typeof entrance.sort_order === "number" ? entrance.sort_order : 0,
-  };
+  return { id: entrance.id, type_vi: entrance.type_vi, type_en: entrance.type_en, street: entrance.street, nearby_vi: asStringArray(entrance.nearby_vi), nearby_en: asStringArray(entrance.nearby_en), sort_order: typeof entrance.sort_order === "number" ? entrance.sort_order : 0, };
 }
 
 function parseFacility(value: unknown): MuseumFacility {
@@ -269,22 +230,7 @@ function parseFacility(value: unknown): MuseumFacility {
     throw new ApiRequestError("Dữ liệu tiện ích từ máy chủ không đầy đủ.", null);
   }
 
-  return {
-    id: facility.id,
-    floor_id: facility.floor_id,
-    name_vi: facility.name_vi,
-    name_en: facility.name_en,
-    location_note_vi:
-      typeof facility.location_note_vi === "string"
-        ? facility.location_note_vi
-        : "",
-    location_note_en:
-      typeof facility.location_note_en === "string"
-        ? facility.location_note_en
-        : "",
-    sort_order:
-      typeof facility.sort_order === "number" ? facility.sort_order : 0,
-  };
+  return { id: facility.id, floor_id: facility.floor_id, name_vi: facility.name_vi, name_en: facility.name_en, location_note_vi: typeof facility.location_note_vi === "string" ? facility.location_note_vi : "", location_note_en: typeof facility.location_note_en === "string" ? facility.location_note_en : "", sort_order: typeof facility.sort_order === "number" ? facility.sort_order : 0, };
 }
 
 function parseZone(value: unknown, defaultFloorId: string): MuseumZone {
@@ -308,25 +254,7 @@ function parseZone(value: unknown, defaultFloorId: string): MuseumZone {
       ? zone.title_vi
       : zone.name;
 
-  return {
-    id: zone.id,
-    floor_id: typeof zone.floor_id === "string" ? zone.floor_id : defaultFloorId,
-    zone_number: typeof zone.zone_number === "number" ? zone.zone_number : 0,
-    name: zone.name,
-    short_name: zone.short_name,
-    description: typeof zone.description === "string" ? zone.description : "",
-    title_vi: localizedTitle,
-    title_en: typeof zone.title_en === "string" ? zone.title_en : "",
-    location_note:
-      typeof zone.location_note === "string" ? zone.location_note : "",
-    kind: zone.kind as MuseumZoneKind,
-    x: zone.x,
-    y: zone.y,
-    width: zone.width,
-    height: zone.height,
-    color: typeof zone.color === "string" ? zone.color : "#EAF2EC",
-    sort_order: typeof zone.sort_order === "number" ? zone.sort_order : 0,
-  };
+  return { id: zone.id, floor_id: typeof zone.floor_id === "string" ? zone.floor_id : defaultFloorId, zone_number: typeof zone.zone_number === "number" ? zone.zone_number : 0, name: zone.name, short_name: zone.short_name, description: typeof zone.description === "string" ? zone.description : "", title_vi: localizedTitle, title_en: typeof zone.title_en === "string" ? zone.title_en : "", location_note: typeof zone.location_note === "string" ? zone.location_note : "", kind: zone.kind as MuseumZoneKind, x: zone.x, y: zone.y, width: zone.width, height: zone.height, color: typeof zone.color === "string" ? zone.color : "#EAF2EC", sort_order: typeof zone.sort_order === "number" ? zone.sort_order : 0, };
 }
 
 function parseArtifact(value: unknown): MuseumMapArtifact {
@@ -343,12 +271,7 @@ function parseArtifact(value: unknown): MuseumMapArtifact {
     );
   }
 
-  return {
-    ...artifact,
-    zone_id: item.zone_id,
-    x: item.x,
-    y: item.y,
-  };
+  return { ...artifact, zone_id: item.zone_id, x: item.x, y: item.y, };
 }
 
 function parseUnplacedArtifact(value: unknown): UnplacedMapArtifact {
@@ -364,12 +287,7 @@ function parseUnplacedArtifact(value: unknown): UnplacedMapArtifact {
     throw new ApiRequestError("Dữ liệu hiện vật từ máy chủ không đầy đủ.", null);
   }
 
-  return {
-    slug: artifact.slug,
-    title: artifact.title,
-    summary: typeof artifact.summary === "string" ? artifact.summary : "",
-    image_url: artifact.image_url,
-  };
+  return { slug: artifact.slug, title: artifact.title, summary: typeof artifact.summary === "string" ? artifact.summary : "", image_url: artifact.image_url, };
 }
 
 function asRecord(value: unknown, message: string): Record<string, unknown> {

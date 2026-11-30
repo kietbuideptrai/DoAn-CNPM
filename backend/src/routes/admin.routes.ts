@@ -22,6 +22,7 @@ import {
 } from "../services/admin-artifacts.validation";
 import { getAnalyticsSummary } from "../services/analytics.service";
 import { parseAnalyticsDays } from "../services/analytics.validation";
+import { invalidateReadCache } from "../services/read-cache";
 
 interface AdminAccountRow {
   id: string;
@@ -76,6 +77,7 @@ adminRouter.post(
     const created = await createAdminArtifact(
       parseAdminArtifactInput(request.body),
     );
+    invalidateReadCache();
     response.status(201).json(created);
   }),
 );
@@ -98,6 +100,7 @@ adminRouter.patch(
       request.params.id,
       parseAdminArtifactPatch(request.body),
     );
+    invalidateReadCache();
     response.status(204).end();
   }),
 );
@@ -106,6 +109,7 @@ adminRouter.delete(
   "/artifacts/:id",
   asyncHandler(async (request, response) => {
     await deleteAdminArtifact(request.params.id);
+    invalidateReadCache();
     response.status(204).end();
   }),
 );
@@ -122,6 +126,7 @@ adminRouter.put(
       parsed.language,
       parsed.fields,
     );
+    invalidateReadCache();
     response.status(204).end();
   }),
 );

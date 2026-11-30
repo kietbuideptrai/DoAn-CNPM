@@ -132,28 +132,11 @@ export function useTheme(): ThemeContextValue {
 
 export function createSharedStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    screen: {
-      flex: 1,
-      paddingHorizontal: 20,
-      paddingTop: 20,
-      backgroundColor: colors.background,
-    },
-    screenContent: {
-      flexGrow: 1,
-      paddingBottom: 24,
-    },
-    screenTitle: {
-      marginBottom: 18,
-      color: colors.ink,
-      fontSize: 28,
-      fontWeight: "800",
-    },
-    bodyText: {
-      color: colors.muted,
-      fontSize: 16,
-      lineHeight: 25,
-    },
-  });
+  screen: { flex: 1, paddingHorizontal: 20, paddingTop: 20, backgroundColor: colors.background },
+  screenContent: { flexGrow: 1, paddingBottom: 24 },
+  screenTitle: { marginBottom: 18, color: colors.ink, fontSize: 28, fontWeight: "800" },
+  bodyText: { color: colors.muted, fontSize: 16, lineHeight: 25 },
+});
 }
 
 function isThemeMode(value: string | null): value is ThemeMode {

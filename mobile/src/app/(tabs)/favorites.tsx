@@ -82,25 +82,9 @@ export default function FavoritesScreen() {
 
 function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
 return StyleSheet.create({
-  feedback: {
-    gap: 14,
-  },
-  message: {
-    color: colors.muted,
-    fontSize: 15,
-    textAlign: "center",
-  },
-  retryButton: {
-    minHeight: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 10,
-    backgroundColor: colors.primary,
-  },
-  retryButtonText: {
-    color: colors.paper,
-    fontSize: 15,
-    fontWeight: "700",
-  },
+  feedback: { gap: 14 },
+  message: { color: colors.muted, fontSize: 15, textAlign: "center" },
+  retryButton: { minHeight: 48, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: colors.primary },
+  retryButtonText: { color: colors.paper, fontSize: 15, fontWeight: "700" },
 });
 }

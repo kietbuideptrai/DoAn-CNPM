@@ -11,44 +11,31 @@ export interface UseMuseumMapResult {
 }
 
 export function useMuseumMap(language: Language): UseMuseumMapResult {
-  const [state, setState] = useState<AsyncData<MuseumMapData>>({
-    status: "loading",
-  });
+  const [state, setState] = useState<AsyncData<MuseumMapData>>({ status: "loading" });
   const [isRetrying, setIsRetrying] = useState(false);
   const [requestVersion, setRequestVersion] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
     setState({ status: "loading" });
-
     getMuseumMap(language, controller.signal)
       .then((data) => {
-        if (!controller.signal.aborted) {
-          setState({ status: "success", data });
-        }
+        if (!controller.signal.aborted) setState({ status: "success", data });
       })
       .catch((error: unknown) => {
-        if (controller.signal.aborted) {
-          return;
-        }
-
+        if (controller.signal.aborted) return;
         setState({
           status: "error",
           error: {
-            message:
-              error instanceof Error
-                ? error.message
-                : "Đã xảy ra lỗi khi tải bản đồ.",
+            message: error instanceof Error
+              ? error.message : "Đã xảy ra lỗi khi tải bản đồ.",
           },
           statusCode: error instanceof ApiRequestError ? error.status : null,
         });
       })
       .finally(() => {
-        if (!controller.signal.aborted) {
-          setIsRetrying(false);
-        }
+        if (!controller.signal.aborted) setIsRetrying(false);
       });
-
     return () => controller.abort();
   }, [language, requestVersion]);
 
@@ -56,6 +43,5 @@ export function useMuseumMap(language: Language): UseMuseumMapResult {
     setIsRetrying(true);
     setRequestVersion((version) => version + 1);
   }, []);
-
   return { state, isRetrying, retry };
 }

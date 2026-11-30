@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-11-30T09:59:39.240Z",
+  "total": 9743,
+  "groups": [
+    {
+      "dir": "web/src",
+      "files": 30,
+      "lines": 3838
+    },
+    {
+      "dir": "backend/src",
+      "files": 26,
+      "lines": 1384
+    },
+    {
+      "dir": "mobile/src",
+      "files": 30,
+      "lines": 3925
+    },
+    {
+      "dir": "shared",
+      "files": 5,
+      "lines": 596
+    }
+  ]
+}
