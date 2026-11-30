@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "exceljs": "^3.4.0"
+  },
+  "devDependencies": {
+    "@types/csv-parse": "^1.1.12"
+  }
+}
