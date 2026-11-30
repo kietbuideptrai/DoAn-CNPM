@@ -140,21 +140,21 @@ và không bị phần bổ sung làm thay đổi.
 
 Nêu kết quả đúng theo báo cáo QA (cập nhật 29/11/2026):
 
-- **Web unit/component:** 92/92 test đạt; production build thành công.
-- **Backend:** 45/45 test đạt; build thành công.
-- **Mobile:** typecheck và lint đạt; API bản đồ live trả 7 khu/8 hiện vật; chưa có automated test suite riêng.
+- **Web unit/component:** 98/98 test đạt; production build thành công.
+- **Backend:** 53/53 test đạt; build thành công.
+- **Mobile:** typecheck và lint đạt; cấu trúc API/demo bản đồ trả 3 tầng/13 khu/25 mục; chưa có automated test suite riêng.
 - **Web responsive:** 20/20 case cũ ở 320/375/390/768/1440 px; riêng bản đồ bổ sung được chụp lại ở 5 viewport và không còn tràn ngang sau khi sửa header ở 681–900 px.
 - **Web accessibility:** axe không phát hiện vi phạm trên 10 tổ hợp trang/viewport; bàn phím, dialog, mô phỏng zoom 200% và tap target chính đạt. Bổ sung: nhãn DOM và thứ tự focus của map/chart được ghi trong bằng chứng P8-02; screen reader thật vẫn chưa kiểm tra.
 - **Web E2E:** 16/16 case cũ với dữ liệu demo; phần bổ sung có thêm kịch bản admin → ghim → analytics → map → xóa chạy bằng API/UI headless.
 - **Hiệu năng mô phỏng:** p95 468 ms tới khi nội dung hiện trong mô phỏng 4G + CPU 4×; web/API chạy local, chưa phải phép đo trên thiết bị/mạng thật.
 - **Mobile thiết bị thật:** chưa kiểm thử do môi trường không có thiết bị/emulator; camera, quyền, TTS native và VoiceOver/TalkBack còn cần xác minh. Các dòng MOB-20…MOB-25 ghi rõ `Blocked`.
 
-> Bộ test E2E chạy với `VITE_DEMO_MODE=false` và gọi API/database non-production, nhưng dữ liệu là 8 hiện vật `demo-*` hư cấu. Không dùng kết quả đó để nói rằng nội dung bảo tàng đã được nghiệm thu.
+> Bộ test E2E gốc chạy với `VITE_DEMO_MODE=false` và gọi API/database non-production, nhưng dữ liệu lúc đó là 8 hiện vật `demo-*` hư cấu. Từ 30/11 bộ dữ liệu là 25 mục tham khảo bộ sưu tập bảo tàng; cần chạy lại E2E trên bộ mới. Không dùng kết quả cũ để nói rằng nội dung bảo tàng đã được nghiệm thu. Xem [P8-05](qa/P8-05-data-docs-sync-2026-11-30.md).
 
 ### Dữ liệu, giới hạn và hướng phát triển
 
-- Bộ seed gồm 8 hiện vật demo xuất từ database Supabase, có bản nháp 5 ngôn ngữ; bản dịch chưa được chuyên gia duyệt.
-- Ảnh hiện tại là ảnh giữ chỗ; quyền sử dụng ảnh hiện vật chưa được xác nhận.
+- Bộ seed hiện gồm 25 mục (14 hiện vật + 11 chủ đề trưng bày), mỗi mục có bản nháp 5 ngôn ngữ; bản dịch chưa được chuyên gia duyệt.
+- Ảnh gồm 20 ảnh chính thức từ website bảo tàng và 5 ảnh local đã được chủ dự án xác nhận quyền dùng; nguồn ghi trong `backend/src/db/image-sources.json`. Bản nháp chưa duyệt vẫn giữ placeholder trong `seed.sql`.
 - Nguồn chuẩn là Supabase PostgreSQL non-production, nối qua pooler/TLS bằng `DATABASE_URL`; Podman chỉ là fallback. `/api/health` trả `database: ok`; web/mobile đã tắt demo mode. Chưa triển khai bản production riêng.
 - Ở phần bổ sung, **30 ngày đầu tiên trên biểu đồ là dữ liệu seed** do `npm run seed:analytics` tạo ra, không phải lượt truy cập thật; kể từ lúc bật ghi nhận thì số liệu mới là thật. Khi demo phải nói rõ ranh giới này.
 - Phần bổ sung (admin, analytics, map web/mobile) đã có API/UI và bằng chứng chạy thật trên môi trường non-production; chỉ phần thiết bị thật/screen reader thật còn Blocked. Xem [P8-02](qa/P8-02-supplemental-evidence.md).
@@ -185,7 +185,7 @@ Nêu kết quả đúng theo báo cáo QA (cập nhật 29/11/2026):
 
 ### TTS hoạt động ra sao? Có cần internet không?
 
-“Web dùng Speech Synthesis của trình duyệt, mobile dùng thư viện TTS của Expo/React Native; giọng đọc dựa trên voice có sẵn của thiết bị. Nếu thiết bị không có voice phù hợp, web gọi backend để lấy audio đám mây đã cache; luồng này cần internet. Vì vậy chất lượng và khả năng hỗ trợ ngôn ngữ phụ thuộc trình duyệt, hệ điều hành và gói voice cài đặt. Nội dung chữ vẫn có khi cả hai nguồn âm thanh đều không khả dụng. Không tự phát âm thanh khi mở trang.”
+“Web dùng Speech Synthesis của trình duyệt, mobile dùng `expo-speech`; giọng đọc dựa trên voice có sẵn của thiết bị. Nếu voice thiếu hoặc engine không start, web gọi `GET /api/tts/:slug?lang=` để lấy audio đám mây đã cache — backend mặc định dùng Google proxy không cần khóa, có thể đổi sang Azure. Fallback chỉ khởi động từ thao tác bấm phát/tiếp tục, cần internet và không đổi ngôn ngữ. Nếu cả hai nguồn âm thanh lỗi, văn bản vẫn hiển thị và nút giữ trạng thái dừng/tạm dừng đúng sự thật. Không tự phát âm thanh khi mở trang.”
 
 ### Vì sao không dùng dịch máy trực tiếp hoặc audio thu sẵn?
 
@@ -209,11 +209,11 @@ Nêu kết quả đúng theo báo cáo QA (cập nhật 29/11/2026):
 
 ### Nhóm đã kiểm thử những gì?
 
-“Web có 92 unit/component test; backend có 45 test. Responsive web đạt 20/20 case; bản đồ bổ sung được chụp ở 5 viewport; web E2E đạt 16/16 với dữ liệu demo; axe không tìm thấy vi phạm trên 10 tổ hợp trang và viewport. Mobile typecheck/lint đạt, API bản đồ đã đối chiếu live, nhưng chưa chạy trên thiết bị thật. Hiệu năng 468 ms p95 là số đo mô phỏng local, chưa phải kết quả production.”
+“Web có 98 unit/component test; backend có 53 test. Responsive web đạt 20/20 case tại thời điểm chạy; bản đồ bổ sung được chụp ở 5 viewport; web E2E đạt 16/16 với dữ liệu demo cũ; axe không tìm thấy vi phạm trên 10 tổ hợp trang và viewport. Mobile typecheck/lint đạt, nhưng chưa chạy trên thiết bị thật. Hiệu năng 468 ms p95 là số đo mô phỏng local, chưa phải kết quả production. Đối chiếu số liệu hiện tại xem P8-05.”
 
 ### Đồ án đã hoàn thành hoàn toàn chưa?
 
-“Luồng web, backend và mobile đã có mã; Supabase non-production là nguồn chuẩn với 8 hiện vật/40 bản dịch, admin/analytics/map đã chạy được. Tuy nhiên chưa thể nói nghiệm thu hoàn toàn: mobile chưa được kiểm thử trên thiết bị thật; screen reader thật chưa kiểm tra; nội dung và bản dịch bảo tàng chưa được chuyên gia duyệt; ảnh giữ chỗ và quyền ảnh chưa chốt; hiệu năng chưa đo trên mạng/thiết bị thật; chưa triển khai bản production.”
+“Luồng web, backend và mobile đã có mã; Supabase non-production là nguồn chuẩn với 25 mục/125 bản dịch nháp, admin/analytics/map đã chạy được. Tuy nhiên chưa thể nói nghiệm thu hoàn toàn: mobile chưa được kiểm thử trên thiết bị thật; screen reader thật chưa kiểm tra; nội dung và bản dịch bảo tàng chưa được chuyên gia duyệt; nguồn ảnh đã có xác nhận quyền dùng nhưng cần rà soát từng mục; hiệu năng chưa đo trên mạng/thiết bị thật; chưa triển khai bản production.”
 
 ### Hạn chế lớn nhất hiện tại là gì?
 
@@ -339,7 +339,7 @@ Nêu kết quả đúng theo báo cáo QA (cập nhật 29/11/2026):
 
 ### Hãy nêu một trade-off quan trọng của đồ án.
 
-“Nhóm chọn TTS có sẵn trên thiết bị để giảm chi phí và không cần hạ tầng audio, đổi lại chất lượng/voice phụ thuộc nền tảng và cần kiểm thử thiết bị thật. Nhóm cũng chọn QR mở website để giảm rào cản cài app, đổi lại không có trải nghiệm deep link vào app trong MVP.”
+“Nhóm chọn TTS có sẵn trên thiết bị để giảm chi phí, rồi thêm fallback đám mây khi voice thiếu; đổi lại chất lượng phụ thuộc nền tảng, fallback cần internet và vẫn cần kiểm thử thiết bị thật. Nhóm cũng chọn QR mở website để giảm rào cản cài app, đổi lại không có deep link vào app trong MVP.”
 
 ### Nếu giảng viên yêu cầu giải thích phần bạn phụ trách?
 
@@ -363,14 +363,14 @@ Hãy trả lời theo mẫu: “Em phụ trách **[phần thật]**. Đầu vào
 
 **Tọa độ bản đồ lưu thế nào, có dùng GPS không?**
 
-“Không dùng GPS hay beacon. Sơ đồ dùng hệ tọa độ cố định `1000 × 600`; web vẽ bằng SVG, mobile vẽ bằng `View` tuyệt đối để không thêm dependency và vẫn chạy Expo Go. Admin chọn một trong 7 khu rồi bấm đặt ghim; `map_x`, `map_y` lưu thẳng trong database. Web `/map` và tab Bản đồ mobile dùng chung dữ liệu qua API/demo dùng chung `shared/demoMuseumMap.ts`. Bằng chứng: hiện vật tạm lưu tại `(210, 120)` hiện đúng trên map; 7 khu/8 ghim không tràn ở 320–1440 px. Chưa bấm thử trên điện thoại thật, nên phần chạm/VoiceOver vẫn Blocked.”
+“Không dùng GPS hay beacon. Sơ đồ hiện có 3 tầng, mỗi tầng dùng hệ tọa độ cố định `1000 × 600`; web vẽ bằng SVG, mobile vẽ bằng `View` tuyệt đối để không thêm dependency và vẫn chạy Expo Go. Admin chọn một trong 13 khu rồi bấm đặt ghim; `map_x`, `map_y` lưu thẳng trong database. Web `/map` và tab Bản đồ mobile dùng chung dữ liệu qua API/demo dùng chung `shared/demoMuseumMap.ts`. Bằng chứng cũ: hiện vật tạm lưu tại `(210, 120)` hiện đúng trên map và không tràn ở 320–1440 px. Bộ hiện tại có 25 ghim; chưa bấm thử trên điện thoại thật, nên phần chạm/VoiceOver vẫn Blocked.”
 
 ## 7. Những điểm cần tránh nói quá
 
 - Không nói “mobile đã kiểm thử đầy đủ”; hiện chưa có kiểm thử thiết bị thật.
 - Không nói “đạt accessibility hoàn toàn”; chưa kiểm tra screen reader thật và một số phép đo contrast/zoom còn giới hạn.
 - Không nói “đạt mục tiêu hiệu năng production”; 468 ms là kết quả mô phỏng, web/API local.
-- Không gọi 8 bản dịch/ảnh demo là nội dung bảo tàng chính thức; dữ liệu đang là bản nháp/placeholder.
+- Không gọi 125 bản dịch nháp/25 mục demo là nội dung bảo tàng chính thức; dữ liệu chưa được biên tập viên duyệt. Ảnh đã có nguồn được xác nhận quyền dùng, nhưng bản nháp chưa duyệt vẫn giữ placeholder.
 - Không nói Supabase production đã sẵn sàng cho nghiệm thu nội dung thật; nguồn chuẩn hiện là project non-production đã duyệt.
 - Không trình bày CMS, lịch sử xem, dịch câu hoặc yêu thích là tiêu chí Must của MVP. Một số code phụ đang tồn tại, nhưng phạm vi PRD có loại trừ hoặc xếp Should.
 - Không khẳng định nhóm dùng Scrum/Agile, ai phụ trách phần nào, hay mốc thời gian nào nếu không đúng với thực tế nhóm.

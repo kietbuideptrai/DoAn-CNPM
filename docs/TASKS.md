@@ -10,9 +10,9 @@ bản đồ). Luồng chính vẫn là:
 | Khu vực | Trạng thái |
 | --- | --- |
 | Database | **Supabase PostgreSQL non-production** là nguồn chuẩn, kết nối qua pooler/TLS bằng `DATABASE_URL`. Podman local chỉ là dự phòng. Không dán connection string hay project ref thật vào repo. |
-| Backend | API MVP + admin/map/analytics đã có mã và test: `npm test` 45/45, `npm run build` đạt. Đã chạy `setup:supabase` và đối chiếu health/map/analytics trên project Supabase non-production đã duyệt. |
-| Web | Sau khi gộp nhánh bổ sung: `npm test` 92/92, `npm run build` đạt; `.env.local` đặt `VITE_DEMO_MODE=false` và gọi API thật. |
-| Mobile | Đã có tab **Bản đồ** thứ 6 dùng `/api/museum/map`; `npm run typecheck` và `npm run lint` đạt; API thật trả 7 khu/8 hiện vật và demo mode trả cùng dữ liệu web. Chưa kiểm thử trên thiết bị thật. |
+| Backend | API MVP + admin/map/analytics/TTS đã có mã và test: `npm test` 53/53, `npm run build` đạt. Đã chạy `setup:supabase` và đối chiếu health/map/analytics trên project Supabase non-production đã duyệt. |
+| Web | Sau khi gộp nhánh bổ sung và TTS fallback: `npm test` 98/98, `npm run build` đạt; `.env.local` đặt `VITE_DEMO_MODE=false` và gọi API thật. |
+| Mobile | Đã có tab **Bản đồ** thứ 6 dùng `/api/museum/map`; `npm run typecheck` và `npm run lint` đạt; API/map demo trả 3 tầng/13 khu/25 mục. Chưa kiểm thử trên thiết bị thật. |
 | Quản trị | Web đã có UI đăng nhập/danh sách/form/ẩn/xóa; backend auth + CRUD chạy trên Supabase non-production. Bằng chứng UI/API tại [P8-02](./qa/P8-02-supplemental-evidence.md). |
 | Thống kê | Đã có client/chart/tracking trên web, bảng `page_views` và API analytics trên Supabase; seed 30 ngày và đổi 7/30 ngày đã kiểm chứng. |
 | Bản đồ | Web `/map` và tab mobile Bản đồ dùng chung dữ liệu demo `shared/demoMuseumMap.ts`; migration/seed và API công khai trên Supabase đã chốt. Chỉ còn kiểm thử trên thiết bị thật. |
@@ -37,12 +37,13 @@ bản đồ). Luồng chính vẫn là:
 
 ### P1 — Dữ liệu và API
 
-- [ ] **P1-01** Rà soát 40 bản dịch: chính tả, thuật ngữ lịch sử, tên riêng.
+- [ ] **P1-01** Rà soát 125 bản dịch (25 mục × 5 ngôn ngữ): chính tả, thuật ngữ lịch sử, tên riêng.
   **Đạt khi:** mỗi hiện vật có đủ `vi/en/zh/ja/ko`, không còn chỗ đánh dấu “cần sửa”.
-- [ ] **P1-02** Thay ảnh `placehold.co` bằng ảnh có quyền sử dụng (nếu có).
-  **Đạt khi:** `image_url` trỏ ảnh thật hoặc có xác nhận dùng placeholder cho buổi demo.
+- [x] **P1-02** Thay ảnh `placehold.co` bằng ảnh có quyền sử dụng.
+  **Đạt khi:** `image_url` trỏ ảnh thật hoặc có xác nhận quyền dùng.
+  Đã cập nhật 25 mục theo `image-sources.json`; không còn URL `placehold.co` trong bộ demo dùng chung. Cần đối chiếu nội dung xem [CONTENT-REVIEW.md](../backend/src/db/CONTENT-REVIEW.md).
 - [x] **P1-03** Chạy `verify-seed.sql` và `verify-demo-readiness.sql` trên database thật; lưu kết quả vào `docs/qa/`.
-  **Đạt khi:** 8/8 hiện vật published, đủ 5 ngôn ngữ, kết quả được ghi lại.
+  **Đạt khi:** các slug demo được kiểm tra published, đủ 5 ngôn ngữ, kết quả được ghi lại. Báo cáo gốc ghi 8/8 tại thời điểm chạy; bộ hiện tại có 25 mục.
   Kết quả: [P1-03/P1-04](./qa/P1-03-database-verification.md).
 - [x] **P1-04** Smoke test API: 5 ngôn ngữ, tìm tiếng Việt/Anh khi đang xem ngôn ngữ khác, slug sai trả 404, thiếu bản dịch trả `translation: null`.
   **Đạt khi:** có log/ảnh chụp response cho từng nhánh.
@@ -53,7 +54,7 @@ bản đồ). Luồng chính vẫn là:
 - [ ] **P2-01** Chạy web với `VITE_DEMO_MODE=false`, kiểm tra danh sách, tìm kiếm, chi tiết, đổi ngôn ngữ, TTS, fallback, mất mạng/thử lại.
   **Đạt khi:** các luồng chính chạy trên dữ liệu database, không có lỗi console.
   Đã xác minh danh sách 8 hiện vật và chi tiết `ja` trên API thật
-  ([báo cáo](./qa/P2-01-web-real-api.md)); còn TTS/fallback/mất mạng.
+  ([báo cáo](./qa/P2-01-web-real-api.md)); còn TTS/fallback/mất mạng. Bộ dữ liệu hiện đã mở rộng lên 25 mục, cần chạy lại E2E trên bộ mới.
 - [ ] **P2-02** Chạy mobile qua Expo Go với `EXPO_PUBLIC_API_URL=http://<IP-LAN>:3000`; thực hiện 19 case trong [checklist mobile](../mobile/docs/MOBILE-TEST-CHECKLIST.md).
   **Đạt khi:** ghi Pass/Fail, model máy, phiên bản OS.
 - [ ] **P2-03** Kiểm thử thiết bị thật: quyền camera, QR đúng/sai, TTS native, VoiceOver/TalkBack.
@@ -69,9 +70,9 @@ bản đồ). Luồng chính vẫn là:
   **Đạt khi:** HTTPS hoạt động; `DATABASE_URL`, `ADMIN_JWT_SECRET` lấy từ secret
   store; `CORS_ORIGINS` đúng domain; `/api/health` trả `database: ok`. Không dùng
   anon key ở server.
-- [ ] **P3-02** Tạo QR cho 8 hiện vật, trỏ domain web thật; thử mở và tải lại URL.
+- [ ] **P3-02** Tạo QR cho 25 mục đã xuất bản, trỏ domain web thật; thử mở và tải lại URL.
 - [ ] **P3-03** Chạy lại E2E trên bản deploy; ghi bug và bằng chứng.
-- [x] **P3-04** Cập nhật [báo cáo/vấn đáp](./BAO-CAO-DO-AN.md): 92 test web, 45 test backend, database Supabase non-production, ảnh placeholder. Đã cập nhật cả phần bổ sung tại mục 6.
+- [x] **P3-04** Cập nhật [báo cáo/vấn đáp](./BAO-CAO-DO-AN.md): 98 test web, 53 test backend, database Supabase non-production, ảnh đã có nguồn được xác nhận. Đã cập nhật cả phần bổ sung tại mục 6.
 - [ ] **P3-05** Commit phần dọn repo (đã bỏ theo dõi `node_modules`, `dist`, `.env.local`).
 
 ### P4 — Backend quản trị và dữ liệu mới
@@ -163,8 +164,7 @@ Tổng khoảng 19–20 ngày công; ba người làm song song khoảng 1,5–2
 
 - [x] **P6-01** Thêm kiểu dữ liệu map vào `shared/types.ts` + API client.
   **Đạt khi:** `getMuseumMap(language)` gọi được API thật, có abort signal.
-  Đã kiểm chứng: live 7 khu/8 hiện vật, lỗi mạng thân thiện, demo và abort đều
-  đúng; xem [báo cáo QA](./qa/P6-mobile-map-verification.md).
+  Đã kiểm chứng: live 7 khu/8 hiện vật tại thời điểm báo cáo; cấu trúc API hiện hỗ trợ 3 tầng/13 khu/25 mục, lỗi mạng thân thiện, demo và abort đều đúng; xem [báo cáo QA](./qa/P6-mobile-map-verification.md) và [đối chiếu 30/11](./qa/P8-05-data-docs-sync-2026-11-30.md).
 - [x] **P6-02** Thêm tab **Bản đồ** và màn hình map.
   **Đạt khi:** tab thứ 6 hiển thị; sơ đồ + ghim + danh sách hiện vật; bấm ghim mở
   `/artifacts/[slug]`; có tải/lỗi/thử lại. Dùng `View` tuyệt đối nên không thêm
@@ -185,9 +185,9 @@ Tổng khoảng 19–20 ngày công; ba người làm song song khoảng 1,5–2
   **Đạt khi:** `npm run seed:analytics` tạo dữ liệu 30 ngày trên project đã duyệt,
   chạy lại không nhân đôi nếu không có `--force`; biểu đồ có số liệu ngay khi demo;
   không lưu IP/user-agent.
-- [x] **P7-02** Seed khu vực + vị trí 8 hiện vật trên Supabase.
+- [x] **P7-02** Seed khu vực + vị trí 25 mục trên Supabase.
   **Đạt khi:** seed idempotent theo slug mới nhất; `GET /api/museum/map` trả đủ
-  7 khu và 8 hiện vật có tọa độ từ Supabase.
+  13 khu, 3 tầng, 2 cổng, 9 tiện ích và 25 mục có tọa độ từ Supabase.
 - [x] **P7-03** Runbook setup/reset Supabase.
   **Đạt khi:** script kiểm tra project ref/host pooler, chạy schema/migration/seed/
   admin/analytics theo thứ tự; reset chỉ trên non-production và có xác nhận;
@@ -266,9 +266,10 @@ Chi tiết xem [`backend/README.md`](../backend/README.md) và
 
 ## 5. Ghi chú dữ liệu
 
-8 hiện vật demo được xuất từ database Supabase ngày 2026-11-28.
-Bản dịch là bản nháp cần hiệu đính; ảnh đang dùng placeholder. Trước khi công bố
-chính thức cần duyệt nội dung và xác nhận quyền sử dụng ảnh.
+25 mục demo (14 hiện vật + 11 chủ đề trưng bày) được đối chiếu từ database
+Supabase và cập nhật ngày 2026-11-29. Bản dịch là bản nháp cần hiệu đính; nguồn
+ảnh đã có xác nhận quyền dùng nhưng vẫn cần rà soát nội dung trước khi công bố.
+Xem [đối chiếu dữ liệu 30/11](./qa/P8-05-data-docs-sync-2026-11-30.md).
 
 ## 6. Phạm vi
 
@@ -280,5 +281,18 @@ Từ 2026-11-27, các phần sau **đã chuyển vào phạm vi bổ sung** (xem
 - Bản đồ bảo tàng trên web và mobile, gán vị trí hiện vật.
 
 Vẫn **ngoài phạm vi**: upload ảnh qua giao diện, lịch sử xem, điều chỉnh tốc độ
-TTS, bản đồ nhiều tầng, GPS/beacon, deep link mở thẳng app, phân quyền nhiều vai
-trò, real-time analytics, xuất Excel/CSV.
+TTS, mở rộng quá sơ đồ 3 tầng hiện có, GPS/beacon, deep link mở thẳng app,
+phân quyền nhiều vai trò, real-time analytics, xuất Excel/CSV.
+
+## 7. Cập nhật đối chiếu 30/11/2026
+
+Ba commit sau P8-04 (`d5b058b`, `28a75cd`, `f1d9b19`) mở rộng dữ liệu lên 25 mục,
+đổi bản đồ sang 3 tầng/13 khu và thêm TTS đám mây khi thiết bị không có voice.
+Các số liệu trong báo cáo QA cũ vẫn đúng tại thời điểm chạy nhưng không còn là
+trạng thái hiện tại. Đối chiếu mã, migration, test/build và phạm vi còn Blocked
+xem [P8-05](./qa/P8-05-data-docs-sync-2026-11-30.md).
+
+Việc cần làm tiếp theo không đổi về bản chất: rà soát 125 bản dịch với biên tập
+viên, chạy E2E web/mobile trên bộ 25 mục, kiểm thử thiết bị thật (camera, TTS,
+VoiceOver/TalkBack) và đo hiệu năng trên mạng thật. Chưa có bằng chứng production
+mới nên không nâng các mục P2/P3 lên `Pass`.

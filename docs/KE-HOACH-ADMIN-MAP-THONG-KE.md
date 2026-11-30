@@ -1,7 +1,14 @@
 # Kế hoạch bổ sung — Quản trị, thống kê truy cập, bản đồ bảo tàng
 
-Cập nhật: 2026-11-27. Đây là phạm vi **bổ sung sau MVP**, không thay thế luồng
-khách tham quan hiện có (QR → chi tiết → đổi ngôn ngữ → nghe thuyết minh).
+Cập nhật gốc: 2026-11-27; đối chiếu lại 2026-11-30. Đây là phạm vi **bổ sung sau
+MVP**, không thay thế luồng khách tham quan hiện có (QR → chi tiết → đổi ngôn
+ngữ → nghe thuyết minh).
+
+> Phần mô tả sơ đồ 1 tầng/7 khu bên dưới là quyết định ban đầu. Thực tế hiện tại
+> là sơ đồ 3 tầng/13 khu/2 cổng/9 tiện ích và 25 mục có tọa độ; xem
+> [PRD Phụ lục A](./PRD.md#phụ-lục-a--phạm-vi-bổ-sung-2026-11-27) và
+> [đối chiếu P8-05](./qa/P8-05-data-docs-sync-2026-11-30.md). Các quyết định về
+> xác thực, analytics và luồng admin vẫn giữ nguyên.
 
 Tài liệu liên quan:
 
@@ -20,7 +27,7 @@ Tài liệu liên quan:
 | 3 | Admin trên mobile | Không; admin chỉ làm trên web |
 | 4 | Đếm truy cập | Khách duy nhất/ngày (mã ẩn danh) + tổng lượt xem trang; không lưu IP |
 | 5 | Dữ liệu biểu đồ | Seed 30 ngày dữ liệu giả, sau đó ghi nhận truy cập thật |
-| 6 | Bản đồ | Sơ đồ 1 tầng tự vẽ bằng SVG, chia khu |
+| 6 | Bản đồ | Sơ đồ tự vẽ bằng SVG, chia khu; đã mở rộng từ 1 tầng lên 3 tầng/13 khu ngày 30/11 |
 | 7 | Vị trí hiện vật | Admin chọn khu + đặt ghim (tọa độ) trong form hiện vật |
 | 8 | Bản đồ trên app | Thêm tab **Bản đồ** thứ 6 |
 | 9 | Biểu đồ | SVG tự viết, không thêm thư viện chart |
@@ -31,7 +38,7 @@ Tài liệu liên quan:
 
 ### Không làm trong đợt này
 
-Upload ảnh qua giao diện, bản đồ nhiều tầng, GPS/beacon, nhiều vai trò admin,
+Upload ảnh qua giao diện, mở rộng quá sơ đồ 3 tầng hiện có, GPS/beacon, nhiều vai trò admin,
 phân quyền chi tiết, real-time analytics, xuất Excel/CSV, chỉnh sửa khu vực bản
 đồ bằng kéo thả (khu vực cố định trong seed).
 
@@ -87,7 +94,7 @@ Nguyên tắc:
 ### 3.1. Bảng và cột mới
 
 ```sql
--- Khu vực trên sơ đồ bảo tàng (1 tầng, hệ tọa độ 1000 x 600)
+-- Khu vực trên sơ đồ bảo tàng (bản đầu 1 tầng; hiện 3 tầng, mỗi tầng 1000 x 600)
 CREATE TABLE IF NOT EXISTS museum_zones (
   id          TEXT PRIMARY KEY,
   name        TEXT NOT NULL,
@@ -170,7 +177,7 @@ không bắt buộc.
 
 ### 3.3. Dữ liệu seed bản đồ
 
-Khu vực (sơ đồ 1 tầng, 5 phòng + sảnh + hành lang):
+Khu vực (thiết kế ban đầu 1 tầng, 5 phòng + sảnh + hành lang; đã thay bằng 13 khu trên 3 tầng):
 
 | id | Tên | Tên ngắn | kind | x | y | w | h | Màu |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -195,7 +202,7 @@ Sơ đồ minh hoạ:
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-Vị trí 8 hiện vật hiện có:
+Vị trí 8 hiện vật hiện có (sau đó mở rộng lên 25 mục):
 
 | slug | Khu | x | y |
 | --- | --- | ---: | ---: |
@@ -660,7 +667,7 @@ Sửa:
   `mobile/src/api/museum.ts`.
 - Kiểu dữ liệu đặt trong `shared/types.ts`:
   `MuseumZone`, `MuseumMapArtifact`, `MuseumMapData`.
-- Demo mode: thêm `shared/demoMuseumMap.ts` chứa zones + vị trí 8 hiện vật; client
+- Demo mode: thêm `shared/demoMuseumMap.ts` chứa zones + vị trí 25 mục; client
   trả dữ liệu này khi `EXPO_PUBLIC_DEMO_MODE=true`.
 - Web demo mode cũng dùng `shared/demoMuseumMap.ts` để hai nền tảng khớp nhau.
 

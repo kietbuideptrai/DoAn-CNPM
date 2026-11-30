@@ -51,8 +51,8 @@ npm start
 ```
 
 Quét QR của Expo bằng **Expo Go**. Điện thoại và máy tính phải cùng Wi-Fi;
-`localhost` không dùng được từ điện thoại. Tab thứ 6 **Bản đồ** vẽ 7 khu/8 ghim,
-chạm ghim để mở chi tiết hiện vật.
+`localhost` không dùng được từ điện thoại. Tab thứ 6 **Bản đồ** vẽ 3 tầng,
+13 khu và 25 ghim; chạm ghim để mở chi tiết hiện vật.
 
 ### Fallback database local
 
@@ -66,7 +66,7 @@ podman exec studyhub-postgres pg_isready -U postgres -d studyhub
 ## Chế độ demo offline (tùy chọn)
 
 Khi không có backend, đặt `VITE_DEMO_MODE=true` (web) hoặc
-`EXPO_PUBLIC_DEMO_MODE=true` (mobile). Ngoài 8 hiện vật mẫu trong
+`EXPO_PUBLIC_DEMO_MODE=true` (mobile). Ngoài 25 mục mẫu trong
 `shared/demoArtifacts.ts`, bản đồ dùng `shared/demoMuseumMap.ts` — cùng nguồn
 cho web và mobile. Chế độ này chỉ để trình bày giao diện, không chứng minh
 database đã kết nối.
@@ -97,8 +97,8 @@ URL hiện vật dùng dạng `http://localhost:5173/artifacts/<slug>`; thêm `?
 ## Kiểm thử
 
 ```bash
-cd backend && npm test && npm run build    # 45 test
-cd web && npm test && npm run build        # 92 test
+cd backend && npm test && npm run build    # 53 test
+cd web && npm test && npm run build        # 98 test
 cd mobile && npm run typecheck && npm run lint
 ```
 
@@ -133,10 +133,12 @@ bị được ghi `Blocked`, không đánh pass giả.
 
 ## Ghi chú dữ liệu
 
-8 hiện vật tham khảo chuyên mục “Hiện vật kể chuyện” của Bảo tàng Hồ Chí Minh.
-Bản dịch là bản nháp cần hiệu đính; ảnh đang dùng placeholder. 30 ngày đầu của
-biểu đồ analytics là dữ liệu seed. Trước khi công bố chính thức cần duyệt nội
-dung và xác nhận quyền sử dụng ảnh.
+Bộ dữ liệu hiện có 25 mục (14 hiện vật và 11 chủ đề trưng bày) tham khảo bộ
+sưu tập của Bảo tàng Chứng tích Chiến tranh, mỗi mục có 5 bản dịch nháp.
+Nguồn ảnh đã được chủ dự án xác nhận quyền dùng và ghi trong
+`backend/src/db/image-sources.json`; bản dịch vẫn cần biên tập viên đối chiếu
+trước khi công bố. 30 ngày đầu của biểu đồ analytics là dữ liệu seed. Chi tiết
+đối chiếu ngày 30/11 xem [P8-05](docs/qa/P8-05-data-docs-sync-2026-11-30.md).
 
 ## Sự cố thường gặp
 
@@ -147,4 +149,4 @@ dung và xác nhận quyền sử dụng ảnh.
 | `/admin/login` trả 401 | Đối chiếu `ADMIN_EMAIL`/`ADMIN_PASSWORD` từ secret store; chạy lại `npm run seed:admin` nếu chưa có tài khoản. |
 | Điện thoại không gọi được API | Dùng IP LAN thay cho `localhost`, mở firewall cho cổng 3000. |
 | Bản đồ mobile trống | Kiểm tra `EXPO_PUBLIC_DEMO_MODE=false` và `EXPO_PUBLIC_API_URL`; demo mode dùng dữ liệu cục bộ. |
-| Không nghe tiếng | Kiểm tra âm lượng và gói voice của hệ điều hành; thử Chrome/Edge. |
+| Không nghe tiếng | Kiểm tra âm lượng, gói voice của hệ điều hành và quyền phát audio. Nếu web chuyển sang fallback đám mây thì cần internet; thử Chrome/Edge. |

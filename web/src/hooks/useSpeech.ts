@@ -536,11 +536,22 @@ export function useSpeech(
 
     if (usingFallback.current && fallbackAudio.current) {
       const audio = fallbackAudio.current;
-      void audio.play().catch(() => {
-        setStatus("playing");
-        setError("Không thể tiếp tục thuyết minh từ dịch vụ giọng đọc đám mây.");
-      });
-      setStatus("playing");
+      void audio
+        .play()
+        .then(() => {
+          if (usingFallback.current && fallbackAudio.current === audio) {
+            setStatus("playing");
+          }
+        })
+        .catch(() => {
+          if (!usingFallback.current || fallbackAudio.current !== audio) {
+            return;
+          }
+          setStatus("paused");
+          setError(
+            "Không thể tiếp tục thuyết minh từ dịch vụ giọng đọc đám mây.",
+          );
+        });
       return;
     }
 

@@ -367,6 +367,30 @@ describe("useSpeech", () => {
     }
   });
 
+  it("keeps the paused state when cloud audio cannot resume", async () => {
+    vi.stubEnv("VITE_DEMO_MODE", "false");
+    stubSpeechSynthesis([{ lang: "fr-FR" } as SpeechSynthesisVoice]);
+    const audioInstances = stubAudio();
+    const hook = renderHook(() => useSpeech("Hello.", "en", "tank-001"));
+
+    act(() => hook.result.current.play());
+    act(() => audioInstances[0].onplaying?.());
+    act(() => hook.result.current.pause());
+    expect(hook.result.current.status).toBe("paused");
+
+    audioInstances[0].play = vi.fn(() => Promise.reject(new Error("blocked")));
+    await act(async () => {
+      hook.result.current.resume();
+    });
+
+    expect(audioInstances[0].play).toHaveBeenCalledOnce();
+    expect(hook.result.current.status).toBe("paused");
+    expect(hook.result.current.error).toBe(
+      "Không thể tiếp tục thuyết minh từ dịch vụ giọng đọc đám mây.",
+    );
+    hook.unmount();
+  });
+
   it("explains when the browser blocks speech playback", () => {
     const { utterances } = stubSpeechSynthesis([
       { lang: "en-US" } as SpeechSynthesisVoice,

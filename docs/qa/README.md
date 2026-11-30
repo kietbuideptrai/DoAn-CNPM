@@ -1,9 +1,12 @@
-# Kết quả kiểm thử — cập nhật 2026-11-29
+# Kết quả kiểm thử — cập nhật 2026-11-30
 
 > Các báo cáo gốc chạy ngày 2026-11-17 với dữ liệu `demo-*`. Từ 2026-11-25,
 > database local dùng 8 hiện vật demo xuất từ Supabase và web/mobile tắt demo mode;
-> các số liệu E2E/responsive/accessibility bên dưới vẫn là bằng chứng lịch sử,
-> cần chạy lại trên bộ dữ liệu mới trước khi kết luận nghiệm thu.
+> từ 2026-11-29 bộ dữ liệu được mở rộng lên 25 mục, bản đồ sang 3 tầng/13 khu và
+> web có thêm TTS fallback. **Các số liệu trong bảng dưới là bằng chứng tại thời
+> điểm chạy**, không tự động thay thế đối chiếu hiện tại. Trạng thái mới nhất xem
+> [P8-05](./P8-05-data-docs-sync-2026-11-30.md); chưa có bằng chứng thiết bị thật
+> hay production mới, nên không nâng các mục `Blocked` lên `Pass`.
 
 Thư mục này ghi lại các công việc kiểm thử trong `docs/TASKS.md` đã thực hiện
 trên môi trường local. Kết quả chỉ áp dụng cho cấu hình đã ghi trong từng báo
@@ -42,7 +45,8 @@ cáo; không thay thế kiểm thử trên thiết bị thật hoặc nghiệm t
 | P6 — Bản đồ mobile (#24–#27) | **Đạt (code/API)**: typecheck/lint pass, live 7 khu/8 hiện vật, demo khớp web; thiết bị thật/chạm/TalkBack còn Blocked | [P6-mobile-map-verification.md](./P6-mobile-map-verification.md) |
 | P8-01 — Đồng bộ tài liệu (#28) | **Đạt**: PRD A.6, TASKS P0/P3/P8, README Supabase-first và API samples đều khớp code | [P8-01-docs-sync.md](./P8-01-docs-sync.md) |
 | P8-02 — Ảnh/bằng chứng bổ sung (#29) | **Đạt phần web/API**: 13 ảnh, JSON AC-19…AC-28, responsive 5 viewport; mobile/screen reader thật Blocked | [P8-02-supplemental-evidence.md](./P8-02-supplemental-evidence.md) |
-| P8-04 — Chốt cuối 29/11 (#31) | **Đạt**: backend 45/45 + build, web 92/92 + build, mobile typecheck/lint; demo admin→map→analytics→xóa chạy được | [P8-04-final-verification-2026-11-29.md](./P8-04-final-verification-2026-11-29.md) |
+| P8-04 — Chốt cuối 29/11 (#31) | **Đạt (lịch sử)**: backend 45/45 + build, web 92/92 + build, mobile typecheck/lint; demo admin→map→analytics→xóa chạy được | [P8-04-final-verification-2026-11-29.md](./P8-04-final-verification-2026-11-29.md) |
+| P8-05 — Đối chiếu dữ liệu/tài liệu 30/11 | **Đạt (code/docs)**: backend 53/53, web 98/98, mobile typecheck/lint; 25 mục, 3 tầng/13 khu; chưa gọi live DB và thiết bị thật vẫn Blocked | [P8-05-data-docs-sync-2026-11-30.md](./P8-05-data-docs-sync-2026-11-30.md) |
 
 ## Lỗi phát hiện và đã sửa
 

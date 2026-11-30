@@ -80,6 +80,8 @@ Mỗi chức năng có mã định danh để dễ phân công, theo dõi tiến
 
 **Quy tắc TTS:** Chỉ phát khi người dùng chủ động bấm nút. Khi đổi ngôn ngữ hoặc rời/chuyển trang hiện vật, dừng ngay và xóa phần đọc đang chờ; ngôn ngữ mới không tự phát. Không cho phép nhiều luồng đọc đồng thời. Nếu không có voice phù hợp hoặc phát thất bại do thiếu voice, hiển thị chính xác **“Hiện giờ chưa có voice”**, giữ nội dung văn bản và không giả vờ đang phát hay tự chuyển sang voice/ngôn ngữ khác. Điều chỉnh tốc độ đọc không thuộc MVP.
 
+**Fallback đám mây (cập nhật 30/11):** Khi voice thiết bị không khả dụng hoặc engine không bắt đầu sau một khoảng chờ ngắn, web có thể gọi `GET /api/tts/:slug?lang=` để phát audio đã tạo sẵn từ backend. Fallback chỉ khởi động từ chính thao tác bấm phát/tiếp tục của người dùng; không tự phát, không đổi ngôn ngữ và vẫn dừng khi rời trang. Mặc định dùng proxy Google không cần khóa; có thể cấu hình Azure qua biến môi trường. Nếu dịch vụ fallback lỗi, hiển thị thông báo mạng/giọng đọc và giữ nguyên trạng thái tạm dừng thay vì báo đang phát. Luồng này cần internet; nội dung chữ luôn hiển thị độc lập với âm thanh.
+
 ### 3.2. Ứng dụng di động
 
 | ID | Chức năng | Mức độ |
@@ -171,7 +173,7 @@ Giao tiếp giữa các thành phần: REST API / JSON qua HTTPS.
 
 **Hạn chế:** giọng đọc và ngôn ngữ phụ thuộc trình duyệt, hệ điều hành và gói giọng nói đã cài. Cần kiểm tra tiếng Trung, Nhật, Hàn trên thiết bị thật trước khi chốt.
 
-**Dự phòng:** nếu chất lượng chưa đạt, nâng cấp sang âm thanh tạo sẵn cho một số hiện vật tiêu biểu (không phải điều kiện để bắt đầu dự án).
+**Dự phòng đã triển khai:** web gọi backend `/api/tts/:slug?lang=` khi voice thiết bị thiếu hoặc engine không start; backend mặc định dùng Google proxy không cần khóa, có thể đổi sang Azure. Audio được cache 1 giờ theo slug/ngôn ngữ/nội dung và giới hạn bộ nhớ. Nếu chất lượng giọng vẫn chưa đạt, có thể thu sẵn audio cho một số hiện vật tiêu biểu (không phải điều kiện để bắt đầu dự án).
 
 **Chi tiết kỹ thuật TTS:**
 
@@ -265,7 +267,7 @@ Với 3 người và 5 tuần, cần giới hạn rõ phần bắt buộc.
 | **Must** — Bắt buộc | Website mobile-first và ứng dụng di động; danh sách, tìm kiếm theo tên Việt/Anh, chi tiết; QR mở đúng hiện vật; 5 ngôn ngữ; ghi nhớ lựa chọn ngôn ngữ; fallback tiếng Anh có xác nhận khi thiếu bản dịch; TTS phát/tạm dừng/tiếp tục/phát lại và dừng đúng lúc; backend/database; dữ liệu mẫu; tiếp cận tối thiểu; triển khai demo |
 | **Should** — Nên có | Danh sách yêu thích trên thiết bị; chỉnh cỡ chữ bổ sung ngoài khả năng zoom trình duyệt; build APK Android nếu cần |
 | **Bổ sung sau MVP (2026-11-27)** | Giao diện quản trị + đăng nhập; CRUD hiện vật/bản dịch; xóa vĩnh viễn; thống kê lượt truy cập web; bản đồ bảo tàng trên web và mobile; gán vị trí hiện vật trên bản đồ |
-| **Ngoài MVP** | Lịch sử xem; điều chỉnh tốc độ đọc; upload ảnh qua giao diện quản trị; thống kê lượt nghe; xem offline; tạo QR trong trang quản trị; GPS/beacon, tự phát âm thanh khi đến gần hiện vật, AI hội thoại, dịch máy trực tiếp, deep link mở thẳng app |
+| **Ngoài MVP** | Lịch sử xem; điều chỉnh tốc độ đọc; upload ảnh qua giao diện quản trị; thống kê lượt nghe; xem offline; tạo QR trong trang quản trị; GPS/beacon, tự phát âm thanh khi đến gần hiện vật, AI hội thoại, dịch máy trực tiếp, deep link mở thẳng app; mở rộng bản đồ quá 3 tầng hiện có |
 
 MVP gốc không cần CMS: nội dung được quản lý bằng seed data hoặc thao tác database có kiểm soát. Từ 2026-11-27, nhóm quyết định mở rộng phạm vi sang giao diện quản trị, thống kê truy cập và bản đồ (Phụ lục A). Các tính năng lịch sử xem, upload ảnh và tốc độ TTS vẫn ngoài phạm vi.
 
@@ -379,13 +381,13 @@ quan cũ không thay đổi. Thiết kế kỹ thuật, API contract và phân c
 | Quản trị | Đăng nhập email/mật khẩu + JWT; danh sách gồm cả hiện vật ẩn; thêm/sửa/xóa hiện vật và bản dịch 5 ngôn ngữ; ẩn/hiện; xem trước và tải QR |
 | Vị trí | Gán khu vực và tọa độ hiện vật trên sơ đồ bảo tàng; ghim hiện trên web và app |
 | Thống kê | Ghi nhận lượt xem web bằng mã khách ẩn danh; biểu đồ 7/30 ngày; tổng lượt xem, khách duy nhất, top hiện vật |
-| Bản đồ | Sơ đồ 1 tầng tự vẽ, 7 khu (5 phòng trưng bày + sảnh + hành lang), không dùng thư viện bản đồ/GPS; hiển thị trên web `/map` và tab Bản đồ của app |
+| Bản đồ | Sơ đồ 3 tầng tự vẽ (Tầng Trệt, Lầu 1, Lầu 2): 13 khu đánh số, 2 cổng, 9 tiện ích; không dùng thư viện bản đồ/GPS; hiển thị trên web `/map` và tab Bản đồ của app. 25 mục có tọa độ dùng chung giữa API và demo mode |
 
 ### A.2. Database bổ sung
 
-- `museum_zones`: khu vực bản đồ, tọa độ theo hệ `1000 × 600`.
+- `museum_floors`, `museum_entrances`, `museum_facilities`, `museum_zones`: 3 tầng, 2 cổng, 9 tiện ích và 13 khu; mỗi tầng dùng hệ tọa độ `1000 × 600`.
 - `page_views`: `visitor_id` (UUID ẩn danh), `path`, `artifact_slug`, `viewed_at`.
-- `artifacts`: thêm `zone_id`, `map_x`, `map_y`.
+- `artifacts`: thêm `zone_id`, `map_x`, `map_y`; 25 mục mẫu có tọa độ.
 - `artifact_translations`: khóa ngoại chuyển sang `ON DELETE CASCADE`.
 - `admin_users`: seed tài khoản quản trị; mật khẩu băm bcrypt.
 
@@ -399,8 +401,8 @@ quan cũ không thay đổi. Thiết kế kỹ thuật, API contract và phân c
 | PUT | `/api/admin/artifacts/:id/translations/:language` | Upsert bản dịch |
 | GET | `/api/admin/analytics/summary?days=30` | Tổng hợp lượt truy cập |
 | POST | `/api/analytics/pageview` | Ghi một lượt xem công khai |
-| GET | `/api/museum/map?lang=vi` | Khu vực + hiện vật có vị trí |
-| GET | `/api/museum/zones` | Danh sách khu vực |
+| GET | `/api/museum/map?lang=vi` | Tầng + cổng + tiện ích + khu vực + hiện vật có vị trí |
+| GET | `/api/museum/zones` | Danh sách khu vực (kèm `floor_id`) |
 
 ### A.4. Tiêu chí nghiệm thu bổ sung
 
@@ -412,22 +414,27 @@ quan cũ không thay đổi. Thiết kế kỹ thuật, API contract và phân c
 | AC-22 | Admin gán khu + tọa độ; ghim hiện trên bản đồ đúng vị trí |
 | AC-23 | Web ghi nhận lượt xem công khai, không ghi `/admin`, không ghi trùng một lần điều hướng |
 | AC-24 | Biểu đồ hiển thị 7/30 ngày, có tổng lượt xem, khách duy nhất, top hiện vật |
-| AC-25 | Bản đồ web và mobile dùng cùng dữ liệu; bấm ghim mở đúng hiện vật |
+| AC-25 | Bản đồ web và mobile dùng cùng dữ liệu 3 tầng/13 khu; bấm ghim mở đúng hiện vật |
 | AC-26 | Bản đồ responsive 320–1440px, dùng được bằng bàn phím và screen reader |
 | AC-27 | Dữ liệu seed 30 ngày hiển thị trước khi có truy cập thật |
 | AC-28 | Không lưu IP/cookie cá nhân; API admin yêu cầu JWT |
 
 ### A.5. Ngoài phạm vi bổ sung
 
-Upload ảnh qua giao diện, bản đồ nhiều tầng, GPS/beacon, nhiều vai trò admin,
-phân quyền chi tiết, real-time analytics, xuất Excel/CSV, chỉnh sửa khu vực bản
-đồ bằng kéo thả.
+Upload ảnh qua giao diện, mở rộng quá sơ đồ 3 tầng hiện có, GPS/beacon, nhiều
+vai trò admin, phân quyền chi tiết, real-time analytics, xuất Excel/CSV, chỉnh
+sửa khu vực bản đồ bằng kéo thả.
 
-### A.6. Trạng thái triển khai (2026-11-29)
+### A.6. Trạng thái triển khai (cập nhật 2026-11-30)
 
 Phụ lục A đã từ thiết kế sang triển khai: API admin/analytics/map chạy trên
 Supabase non-production; web có `/admin`, `/admin/analytics`, `/map`; mobile có
-tab **Bản đồ** thứ 6. Kết quả đối chiếu AC-19…AC-28, kể cả phần chưa chạy được
-trên thiết bị thật/screen reader thật, xem
-[bằng chứng P8-02](./qa/P8-02-supplemental-evidence.md). Việc seed 30 ngày là dữ
-liệu demo; không phải lượt truy cập thật.
+tab **Bản đồ** thứ 6. Kết quả đối chiếu AC-19…AC-28 tại thời điểm 29/11, kể cả
+phần chưa chạy được trên thiết bị thật/screen reader thật, xem
+[bằng chứng P8-02](./qa/P8-02-supplemental-evidence.md).
+
+Cập nhật 30/11: ba commit sau P8-04 đổi dữ liệu lên 25 mục/125 bản dịch, bản đồ
+3 tầng/13 khu và thêm TTS fallback đám mây. Bằng chứng P8-02 vẫn mô tả đúng
+thời điểm chạy nhưng số liệu 7 khu/8 mục đã cũ; đối chiếu hiện tại xem
+[P8-05](./qa/P8-05-data-docs-sync-2026-11-30.md). Việc seed 30 ngày là dữ liệu
+demo; không phải lượt truy cập thật.
