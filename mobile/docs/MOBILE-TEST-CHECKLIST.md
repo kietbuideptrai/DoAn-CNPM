@@ -8,12 +8,45 @@ chế độ dữ liệu (demo hoặc backend thật) và ảnh/video làm bằng
 
 | Thông tin | Giá trị |
 | --- | --- |
-| Thiết bị / model | |
-| Phiên bản OS | |
-| Expo Go / development build | |
-| Chế độ dữ liệu (`EXPO_PUBLIC_DEMO_MODE`) | |
-| Backend URL (nếu dùng API thật) | |
-| Người kiểm thử / ngày | |
+| Thiết bị / model | Chưa có thiết bị trong môi trường chạy kiểm thử |
+| Phiên bản OS | Chưa kiểm thử trên Android/iOS |
+| Expo Go / development build | Chưa kiểm thử trên thiết bị |
+| Chế độ dữ liệu (`EXPO_PUBLIC_DEMO_MODE`) | Demo mode và client API được kiểm tra bằng script; không phải Expo Go |
+| Backend URL (nếu dùng API thật) | Không áp dụng cho kiểm tra script; không ghi URL nội bộ vào checklist |
+| Người kiểm thử / ngày | Kiểm tra code: Copilot / 2026-11-30; kiểm tra thiết bị: chưa thực hiện |
+
+### Kiểm tra tự động và rà soát code (2026-11-30)
+
+- `npm run typecheck` trong `mobile/`: **Pass** (`tsc --noEmit`, exit 0).
+- `npm run lint` trong `mobile/`: **Pass** (`expo lint`, exit 0).
+- `npm test` trong `mobile/`: **Pass 4/4** — client demo/API, parser response,
+  lỗi mạng, abort và mở chi tiết từ ghim demo.
+- Rà soát tab bar: có đủ 6 tab; mỗi tab dùng `flex: 1`, không có padding ngang,
+  biểu tượng rộng 28 px và nhãn cỡ chữ 9 px. Expo Web viewport 320 px cho tab bar
+  rộng 320 px, mỗi tab khoảng 53 px; đây không thay thế kiểm tra trên điện thoại.
+- Rà soát màn hình map: có trạng thái loading, lỗi với nút thử lại bị disable
+  trong lúc retry; map render sau khi tải thành công. Client demo/API đã được
+  kiểm tra riêng, nhưng chưa kiểm thử tương tác UI offline → retry trên thiết bị.
+- Các khu và ghim có `accessibilityLabel`; ghim và nút retry khai báo role.
+  Chưa kiểm tra cách VoiceOver/TalkBack đọc thực tế.
+- **Kết luận:** chưa phát hiện lỗi chặn demo qua typecheck/lint và rà soát code.
+  Nghiệm thu giao diện/accessibility trên thiết bị vẫn là **Blocked**, không
+  được xem là đã Pass.
+
+### Kiểm tra Expo Web (2026-11-30)
+
+- Chạy demo mode bằng Expo Web trên Chrome headless, viewport 390 × 844:
+  **Pass** cho 6 route tab `/`, `/artifacts`, `/scan`, `/favorites`, `/profile`,
+  `/map`.
+- Bản đồ demo: **Pass** cho 13 khu (4/4/5 theo tầng) và 25 hiện vật duy nhất;
+  chuyển đủ Tầng Trệt/Lầu 1/Lầu 2, ghim hiển thị đúng vị trí tuyệt đối.
+- Điều hướng bản đồ: **Pass** trên Expo Web khi chạm ghim và khi chạm dòng trong
+  danh sách theo khu; cả hai mở đúng `/artifacts/<slug>`.
+- Đã sửa lỗi Expo Web mất style ghim/danh sách do `Link asChild` ghi đè style
+  của `Pressable`; màn hình bản đồ dùng `router.push` trực tiếp từ `Pressable`.
+- TTS, camera, thao tác chạm thật, TalkBack/VoiceOver và màn hình 320 px trên
+  thiết bị vẫn **Blocked**; kết quả Chrome headless không thay thế nghiệm thu
+  thiết bị.
 
 ## Luồng bắt buộc (MVP)
 
@@ -43,12 +76,12 @@ chế độ dữ liệu (demo hoặc backend thật) và ảnh/video làm bằng
 
 | ID | Steps | Expected result | Status / notes |
 | --- | --- | --- | --- |
-| MOB-20 | Mở tab **Bản đồ** (tab thứ 6), đợi dữ liệu tải. | Hiện 3 tầng, 13 khu và 25 ghim; tiêu đề/mô tả theo ngôn ngữ đang chọn. | Blocked — chưa có thiết bị; cấu trúc API/demo trả 3 tầng/13 khu/25 mục và typecheck/lint đạt. |
-| MOB-21 | Chạm một ghim trên sơ đồ. | Mở đúng `/artifacts/<slug>` của hiện vật đó. | Blocked — cần thiết bị; client dùng route động `/artifacts/[slug]`. |
-| MOB-22 | Chạm một tên hiện vật trong danh sách nhóm theo khu. | Mở đúng chi tiết; nhóm khu và số thứ tự khớp ghim. | Blocked — cần thiết bị; nhóm được chia sẻ với web qua `shared/mapGroups.ts`. |
-| MOB-23 | Tắt mạng, mở tab Bản đồ, bật mạng rồi bấm **Thử lại**. | Lỗi mạng dễ hiểu, có nút Thử lại và tải lại thành công. | Một phần — client đã kiểm chứng lỗi mạng/abort bằng script; cần thử trên thiết bị. |
-| MOB-24 | Đặt `EXPO_PUBLIC_DEMO_MODE=true`, khởi động lại app rồi mở bản đồ. | Vẫn hiện 3 tầng/13 khu/25 mục, khớp web demo; bật lại `false` dùng API thật. | Pass (dữ liệu)/Blocked (Expo Go) — nguồn `shared/demoMuseumMap.ts` trả 3/13/25; chưa chạy trên điện thoại. |
-| MOB-25 | Mở app ở màn hình hẹp (~320 px), sau đó bật TalkBack/VoiceOver và đi qua tab/ghim/khu. | 6 tab không tràn; trình đọc nói tên tab, tên khu và nhãn ghim. | Blocked — cần thiết bị; code đã dùng `flex: 1`, nhãn 9 px và `accessibilityLabel` cho khu/ghim. |
+| MOB-20 | Mở tab **Bản đồ** (tab thứ 6), đợi dữ liệu tải. | Demo mode hiển thị 13 khu/25 ghim theo dữ liệu dùng chung hiện tại; API thật hiển thị đúng số khu/ghim backend trả về. Tiêu đề/mô tả theo ngôn ngữ đang chọn. | **Pass (Expo Web demo), Blocked (thiết bị/API thật)** — map tải và hiển thị ở viewport 320 px; backend chưa sẵn sàng. API được đối chiếu ngày 2026-11-29 trả 7/8, khác demo/seed hiện tại 13/25; nguyên nhân chênh lệch DB chưa được xác minh. |
+| MOB-21 | Chạm một ghim trên sơ đồ. | Mở đúng `/artifacts/<slug>` của hiện vật đó. | **Một phần** — Expo Web pass; code dùng route động `/artifacts/[slug]`; thiết bị vẫn blocked. |
+| MOB-22 | Chạm một tên hiện vật trong danh sách nhóm theo khu. | Mở đúng chi tiết; nhóm khu và số thứ tự khớp ghim. | **Một phần** — Expo Web pass; nhóm dùng helper chung `shared/mapGroups.ts`; thiết bị vẫn blocked. |
+| MOB-23 | Tắt mạng, mở tab Bản đồ, bật mạng rồi bấm **Thử lại**. | Lỗi mạng dễ hiểu, có nút Thử lại và tải lại thành công. | **Một phần** — client đã kiểm tra lỗi mạng/abort bằng script; UI có nút retry; chưa kiểm thử luồng offline → retry trên thiết bị. |
+| MOB-24 | Đặt `EXPO_PUBLIC_DEMO_MODE=true`, khởi động lại app rồi mở bản đồ; sau đó tắt demo mode. | Demo hiển thị dữ liệu từ nguồn dùng chung; tắt demo mode chuyển sang API thật. | **Pass (client/dữ liệu và Expo Web), Blocked (thiết bị)** — Expo Web demo hiển thị 13 khu/25 hiện vật; tắt demo gọi endpoint API; chưa chạy trên điện thoại. |
+| MOB-25 | Mở app ở màn hình hẹp (~320 px), sau đó bật TalkBack/VoiceOver và đi qua tab/ghim/khu. | 6 tab không tràn; trình đọc nói tên tab, tên khu và nhãn ghim. | **Pass (Expo Web layout), Blocked (thiết bị/accessibility)** — viewport 320 px cho tab bar rộng đúng 320 px, 6 tab (~53 px/tab); TalkBack/VoiceOver chưa kiểm tra trên Android/iOS. |
 
 Kết quả kiểm chứng không cần thiết bị (2026-11-29): xem
 [docs/qa/P6-mobile-map-verification.md](../../docs/qa/P6-mobile-map-verification.md).

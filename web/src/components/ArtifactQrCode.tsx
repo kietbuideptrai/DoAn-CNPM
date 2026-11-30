@@ -42,7 +42,10 @@ export function ArtifactQrCode({ slug, title, language }: ArtifactQrCodeProps) {
     return () => { isCancelled = true; };
   }, [artifactUrl, isOpen]);
 
-  const qrHost = new URL(artifactUrl).hostname;
+  const qrUrl = new URL(artifactUrl);
+  const requiresPublicHttps =
+    qrUrl.protocol !== "https:" || isLoopbackHost(qrUrl.hostname);
+
   return (
     <div className="artifact-qr-control">
       <button aria-expanded={isOpen} className="button button-qr"
@@ -60,10 +63,12 @@ export function ArtifactQrCode({ slug, title, language }: ArtifactQrCodeProps) {
             <p role="status">Đang tạo mã QR...</p>
           )}
           <a href={artifactUrl}>{artifactUrl}</a>
-          {isLoopbackHost(qrHost) ? (
+          {requiresPublicHttps ? (
             <p className="artifact-qr-hint" role="note">
-              Để điện thoại quét được, hãy mở web bằng địa chỉ IP LAN của máy tính
-              hoặc đặt VITE_PUBLIC_URL thành địa chỉ đó rồi khởi động lại web.
+              QR hiện chưa dùng domain HTTPS công khai. Không dùng mã này cho
+              khách hoặc để in. Hãy đặt VITE_PUBLIC_URL thành domain HTTPS
+              công khai; khi thử trong cùng Wi-Fi, dùng địa chỉ IP LAN của máy
+              tính.
             </p>
           ) : null}
         </div>

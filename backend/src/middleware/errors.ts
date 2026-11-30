@@ -42,7 +42,10 @@ export const errorHandler: ErrorRequestHandler = (
     return;
   }
 
-  console.error("Unhandled API error", error);
+  console.error(
+    "Unhandled API error",
+    error instanceof Error ? error.name : typeof error,
+  );
   response.status(500).json({ message: "Đã xảy ra lỗi máy chủ" });
 };
 

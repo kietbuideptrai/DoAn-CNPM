@@ -1,9 +1,10 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Animated,
+  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -15,6 +16,7 @@ import type { Language } from "../../../shared/types";
 import { LanguageProvider, useLanguage } from "@/context/LanguageContext";
 import { LocalDataProvider, useLocalData } from "@/context/LocalDataContext";
 import { createSharedStyles, ThemeProvider, useTheme } from "@/theme";
+import { isDemoMode } from "@/api/client";
 import { useTranslation } from "@/utils/i18n";
 import { languages } from "@/utils/languages";
 
@@ -24,6 +26,7 @@ function AppNavigator() {
   const { isLoading: isLocalDataLoading } = useLocalData();
   const { colors, isLoading: isThemeLoading, mode } = useTheme();
   const sharedStyles = createSharedStyles(colors);
+  const navigatorStyles = createNavigatorStyles(colors);
   const [startupState, setStartupState] = useState<
     "selecting" | "saving" | "welcome" | "ready"
   >("selecting");
@@ -49,6 +52,20 @@ function AppNavigator() {
     return () => clearTimeout(timeout);
   }, [startupState, welcomeAnimation]);
 
+  // Mở từ QR/deep link hiện vật thì bỏ qua màn chọn ngôn ngữ + chào mừng
+  // để vào thẳng trang thuyết minh.
+  useEffect(() => {
+    let isActive = true;
+    void Linking.getInitialURL().then((url) => {
+      if (isActive && url && url.includes("/artifacts/")) {
+        setStartupState("ready");
+      }
+    });
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
   async function handleConfirmLanguage() {
     if (isChoosingLanguage.current) {
       return;
@@ -64,8 +81,11 @@ function AppNavigator() {
     }
   }
 
+  // Luôn mount Stack để expo-router nhận deep link ngay khi mở app;
+  // màn tải/chọn ngôn ngữ/chào mừng chỉ là lớp phủ bên trên.
+  let overlay: ReactNode = null;
   if (isLoading || isLocalDataLoading || isThemeLoading) {
-    return (
+    overlay = (
       <View
         style={[
           sharedStyles.screen,
@@ -78,10 +98,8 @@ function AppNavigator() {
         </Text>
       </View>
     );
-  }
-
-  if (startupState === "selecting" || startupState === "saving") {
-    return (
+  } else if (startupState === "selecting" || startupState === "saving") {
+    overlay = (
       <SafeAreaView style={startupStyles.screen}>
         <StatusBar style={mode === "dark" ? "light" : "dark"} />
         <ScrollView
@@ -144,10 +162,8 @@ function AppNavigator() {
         </ScrollView>
       </SafeAreaView>
     );
-  }
-
-  if (startupState === "welcome") {
-    return (
+  } else if (startupState === "welcome") {
+    overlay = (
       <SafeAreaView style={startupStyles.screen}>
         <StatusBar style={mode === "dark" ? "light" : "dark"} />
         <Animated.View
@@ -176,8 +192,15 @@ function AppNavigator() {
   }
 
   return (
-    <>
+    <View style={navigatorStyles.container}>
       <StatusBar style={mode === "dark" ? "light" : "dark"} />
+      {isDemoMode() ? (
+        <View accessibilityRole="text" style={navigatorStyles.demoNotice}>
+          <Text style={navigatorStyles.demoNoticeText}>
+            {t("demoModeNotice")}
+          </Text>
+        </View>
+      ) : null}
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.paper },
@@ -197,8 +220,33 @@ function AppNavigator() {
           options={{ title: t("translationHistory") }}
         />
       </Stack>
-    </>
+      {overlay ? (
+        <View style={StyleSheet.absoluteFill}>{overlay}</View>
+      ) : null}
+    </View>
   );
+}
+
+function createNavigatorStyles(colors: ReturnType<typeof useTheme>["colors"]) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    demoNotice: {
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
+      backgroundColor: colors.highlight,
+    },
+    demoNoticeText: {
+      color: colors.primary,
+      fontSize: 12,
+      fontWeight: "600",
+      textAlign: "center",
+    },
+  });
 }
 
 function createStartupStyles(colors: ReturnType<typeof useTheme>["colors"]) {

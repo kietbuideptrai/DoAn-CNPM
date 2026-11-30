@@ -1,5 +1,14 @@
 # P8-02 — Bằng chứng bổ sung AC-19…AC-28 (2026-11-29)
 
+> **Cập nhật 2026-11-30 (lịch sử):** ứng dụng di động riêng từng bị loại khỏi
+> phạm vi; nghiệm thu khi đó chỉ tính trên web mobile-first + backend.
+>
+> **Cập nhật 2026-12-01:** quyết định trên đã bị **đảo lại** — app Expo trở lại
+> phạm vi, luồng chính là QR → deep link mở app tại màn hình chi tiết → TTS.
+> Bằng chứng web/API bên dưới giữ nguyên giá trị lịch sử, nhưng kết luận
+> "nghiệm thu chỉ tính trên web" không còn hiện hành; các mục cần thiết bị thật
+> nay gồm cả luồng deep link/TTS trên app (chưa chạy).
+
 Issue #29. Báo cáo này dùng Chromium headless chạy production build của web và
 Express local trỏ tới project Supabase non-production đã cấu hình trong
 `backend/.env`. Không đọc/ghi project khác, không reset schema. Script harness nằm
@@ -17,8 +26,8 @@ Dữ liệu thô: [P8-02-evidence.json](./evidence/P8-02/P8-02-evidence.json).
 | Ghim vừa tạo | [map-web-created-pin-1440.png](./evidence/P8-02/map-web-created-pin-1440.png) |
 
 Native `window.confirm` không nằm trong ảnh chụp; nội dung thông báo xóa được
-lưu trong `checks.runtime.dialogs` của file JSON. Ảnh mobile không có vì môi
-trường không có Android/iOS/emulator.
+lưu trong `checks.runtime.dialogs` của file JSON. Ảnh chụp chỉ có web/API vì môi
+trường này không có điện thoại thật để quay luồng quét QR.
 
 ## Đối chiếu tiêu chí
 
@@ -30,7 +39,7 @@ trường không có Android/iOS/emulator.
 | AC-22 | **Pass (web/API)** | Bấm vào sơ đồ form điền `x=142.9`, `y=106.1`; hiện vật tạm lưu `(210, 120)` tại khu đầu tiên và xuất hiện đúng trên `/api/museum/map`. Ảnh form-pin và map-created-pin. Chưa bấm thử trên điện thoại. |
 | AC-23 | **Pass** | Một `POST /api/analytics/pageview` với `visitor_id`/`path` trả 204; payload không có IP/user-agent/cookie. Hook tracking web đã có unit test riêng. |
 | AC-24 | **Pass** | Summary `days=30` và `days=7` đều 200, `daily.length` lần lượt 30/7, có `totals` và `top_artifacts`; ảnh chart 2 chế độ. |
-| AC-25 | **Partial** | Web map 7 khu/8 ghim, bấm ghim mở slug đúng đã có unit test; mobile dùng chung API/demo data và đã typecheck/lint, nhưng chạm ghim trên thiết bị thật vẫn Blocked. |
+| AC-25 | **Partial** | Web map 7 khu/8 ghim, bấm ghim mở slug đúng đã có unit test; chạm ghim trên trình duyệt điện thoại thật vẫn cần kiểm thử. |
 | AC-26 | **Pass (web) / Blocked (đọc màn hình thật)** | Ảnh chụp ở 5 viewport; `scrollWidth === innerWidth` tại 320/375/390/768/1440; nhãn DOM và thứ tự focus được ghi trong JSON. NVDA/Orca/VoiceOver/TalkBack không có trong môi trường này. |
 | AC-27 | **Pass** | 30 ngày đầu summary là dữ liệu seed; script `seed:analytics` bỏ qua khi bảng đã có dữ liệu, không nhân đôi. |
 | AC-28 | **Pass** | API admin từ chối token sai (401); pageview chỉ nhận UUID ẩn danh và path; không lưu IP/user-agent. Test backend/web đã phủ các guard này. |
@@ -51,5 +60,8 @@ trường không có Android/iOS/emulator.
 
 Không có lỗi nghiêm trọng chưa ghi nhận trong phần chạy được bằng web/API. Các mục
 cần thiết bị thật và screen reader thật được đánh rõ `Blocked`; không dùng ảnh web
-để thay thế nghiệm thu mobile. UI admin/map/analytics đã có ảnh và JSON làm bằng
-chứng cho AC-19…AC-28 theo mức độ nêu trên.
+để thay thế nghiệm thu luồng QR/TTS trên điện thoại. UI admin/map/analytics đã có
+ảnh và JSON làm bằng chứng cho AC-19…AC-28 theo mức độ nêu trên. Từ 2026-12-01,
+phần `Blocked` thiết bị thật bao gồm thêm luồng QR → deep link → app → TTS và
+tab Bản đồ/Quét QR trên app; các bằng chứng web/API trong báo cáo này không thay
+thế được phần đó.

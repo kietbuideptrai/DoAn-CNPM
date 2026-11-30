@@ -10,6 +10,19 @@ ngữ → nghe thuyết minh).
 > [đối chiếu P8-05](./qa/P8-05-data-docs-sync-2026-11-30.md). Các quyết định về
 > xác thực, analytics và luồng admin vẫn giữ nguyên.
 
+> Phạm vi bản đồ hiện hành đã mở rộng thành **3 tầng, 13 khu và 25 vị trí**;
+> các bảng 7 khu/8 hiện vật bên dưới là thiết kế ban đầu, giữ lại để truy vết.
+> Nguồn dữ liệu hiện tại là `backend/src/db/seed-map.sql` và
+> `shared/demoMuseumMap.ts`.
+>
+> **Cập nhật 2026-12-01:** quyết định bỏ ứng dụng di động ngày 2026-11-30 đã bị
+> **đảo lại**; `mobile/` (React Native/Expo) được khôi phục từ backup và trở lại
+> phạm vi. Tab Bản đồ trên app hoạt động trở lại; `shared/demoMuseumMap.ts` được
+> **cả web và mobile** sử dụng, cùng API `/api/museum/map`. Luồng khách tham quan
+> chính là QR → deep link mở app tại màn hình chi tiết; bản đồ khách tham quan
+> có ở cả `/map` trên web lẫn tab Bản đồ trong app. Các ghi chú "đã hủy
+> 2026-11-30" bên dưới được giữ để truy vết lịch sử.
+
 Tài liệu liên quan:
 
 - [PRD — Phụ lục A](./PRD.md#phụ-lục-a--phạm-vi-bổ-sung-2026-11-27)
@@ -24,12 +37,12 @@ Tài liệu liên quan:
 | --- | --- | --- |
 | 1 | Đăng nhập quản trị | Email/mật khẩu seed trong DB, băm bcrypt, API trả JWT |
 | 2 | Xóa hiện vật | Xóa vĩnh viễn, có hộp thoại xác nhận; bản dịch xóa theo |
-| 3 | Admin trên mobile | Không; admin chỉ làm trên web |
+| 3 | Admin trên mobile | Không; admin chỉ làm trên web (app riêng dành cho khách tham quan) |
 | 4 | Đếm truy cập | Khách duy nhất/ngày (mã ẩn danh) + tổng lượt xem trang; không lưu IP |
 | 5 | Dữ liệu biểu đồ | Seed 30 ngày dữ liệu giả, sau đó ghi nhận truy cập thật |
 | 6 | Bản đồ | Sơ đồ tự vẽ bằng SVG, chia khu; đã mở rộng từ 1 tầng lên 3 tầng/13 khu ngày 30/11 |
 | 7 | Vị trí hiện vật | Admin chọn khu + đặt ghim (tọa độ) trong form hiện vật |
-| 8 | Bản đồ trên app | Thêm tab **Bản đồ** thứ 6 |
+| 8 | Bản đồ trên app | **Khôi phục 2026-12-01** — tab Bản đồ trên app hoạt động trở lại, dùng chung `shared/demoMuseumMap.ts` và API map với web (từng tạm hủy 2026-11-30) |
 | 9 | Biểu đồ | SVG tự viết, không thêm thư viện chart |
 | 10 | Ảnh hiện vật | Chỉ nhập URL (giữ như hiện tại) |
 | 11 | Ngôn ngữ bản đồ | Nhãn khu bằng tiếng Việt; tên hiện vật theo ngôn ngữ đang chọn |
@@ -52,7 +65,7 @@ phân quyền chi tiết, real-time analytics, xuất Excel/CSV, chỉnh sửa k
 | Backend | API đọc hiện vật, health, languages | Auth, CRUD admin, analytics, map API |
 | Database | `artifacts`, `artifact_translations`, `admin_users` (rỗng) | Tài khoản admin seed; bảng `museum_zones`, `page_views`; cột vị trí |
 | Web công khai | Trang chủ, danh sách, chi tiết, tìm kiếm, TTS, QR | Trang bản đồ, ghi nhận lượt truy cập |
-| Mobile | 5 tab, danh sách, chi tiết, quét QR, TTS, yêu thích | Tab bản đồ, API map, dữ liệu demo map |
+| Mobile | **Khôi phục 2026-12-01** — app Expo trở lại phạm vi; tab Bản đồ và màn hình chi tiết deep link dùng chung dữ liệu với web | Kiểm thử trên thiết bị thật (camera, TTS, chạm ghim, TalkBack/VoiceOver) |
 | Tài liệu | PRD, TASKS, báo cáo, QA | Phụ lục phạm vi mới, API contract, kịch bản demo mới |
 
 > Điểm thuận lợi: phần lớn giao diện admin đã viết xong. Công việc web chủ yếu là
@@ -74,17 +87,13 @@ phân quyền chi tiết, real-time analytics, xuất Excel/CSV, chỉnh sửa k
 │  /admin/*        │ ◄────────────────────────── │  │  page_views   │  │
 └──────────────────┘                             │  │  admin_users  │  │
                                                  │  └───────────────┘  │
-┌──────────────────┐        GET công khai        │                     │
-│  Mobile Expo     │ ──────────────────────────► │                     │
-│  tab Bản đồ      │ ◄────────────────────────── └─────────────────────┘
-└──────────────────┘
 ```
 
 Nguyên tắc:
 
-- Web và mobile dùng **cùng API map**, cùng dữ liệu khu vực/vị trí.
+- Web khách tham quan, **app Expo** và web quản trị dùng **cùng API map**, cùng dữ liệu khu vực/vị trí; demo mode hai bên cùng đọc `shared/demoMuseumMap.ts`.
 - Admin web dùng **JWT**; API đọc công khai không cần đăng nhập.
-- Analytics chỉ ghi từ web công khai; không ghi từ app, không ghi từ `/admin`.
+- Analytics chỉ ghi từ web công khai; không ghi từ `/admin`.
 - Dữ liệu giả nằm trong seed; không hard-code trong component.
 
 ---
@@ -172,8 +181,8 @@ không bắt buộc.
 - Khu vực là hình chữ nhật `x, y, width, height`.
 - Hiện vật là một điểm `map_x, map_y`; nếu null thì không hiện trên bản đồ.
 - Toạ độ lưu trong DB, không phụ thuộc kích thước màn hình.
-- Trên web/mobile, ghim hiện vật nên là **phần tử HTML/RN phủ lên bản đồ**
-  (absolute, kích thước 32–44px) để dễ chạm; SVG chỉ vẽ nền, tường và khu vực.
+- Trên web, ghim hiện vật nên là **phần tử HTML phủ lên bản đồ** (absolute, kích
+  thước 32–44px) để dễ chạm; SVG chỉ vẽ nền, tường và khu vực.
 
 ### 3.3. Dữ liệu seed bản đồ
 
@@ -630,7 +639,7 @@ Sửa:
 
 ---
 
-## 6. Mobile
+## 6. Mobile (khôi phục 2026-12-01)
 
 ### 6.1. Tab bản đồ
 
@@ -675,17 +684,17 @@ Sửa:
 
 Thêm:
 
-- `mobile/src/app/(tabs)/map.tsx`
-- `mobile/src/hooks/useMuseumMap.ts`
-- `mobile/src/components/MuseumMap.tsx`
-- `shared/demoMuseumMap.ts`
-
-Sửa:
-
-- `mobile/src/app/(tabs)/_layout.tsx`
-- `mobile/src/api/client.ts`
-- `mobile/src/utils/i18n.ts` (nhãn `map`)
-- `shared/types.ts`
+Ứng dụng di động riêng (React Native/Expo) đã trở lại phạm vi sau khi quyết định
+bỏ app ngày 2026-11-30 bị đảo lại. Tab **Bản đồ** (`mobile/src/app/(tabs)/map.tsx`)
+hoạt động trở lại trong dãy tab Trang chủ – Hiện vật – Quét QR – Bản đồ – Yêu
+thích – Cá nhân; màn hình bản đồ dùng chung `shared/demoMuseumMap.ts` khi
+`EXPO_PUBLIC_DEMO_MODE=true` và API `/api/museum/map` khi gọi backend thật, cùng
+nguồn dữ liệu với `/map` trên web. Bấm ghim hoặc dòng danh sách mở màn hình chi
+tiết `/artifacts/[slug]` — cũng là đích của deep link QR
+(`artifact-guide://artifacts/<slug>?lang=vi`, hoặc Universal/App Links từ URL
+HTTPS production). Việc còn lại của phần mobile là nghiệm thu trên thiết bị thật
+(camera, TTS, thao tác chạm, TalkBack/VoiceOver); xem
+[qa/P6-mobile-map-verification.md](./qa/P6-mobile-map-verification.md).
 
 ---
 
@@ -726,11 +735,12 @@ Sửa:
   ở route công khai.
 - `npm test`, `npm run build` pass; kiểm tra 320/375/390/768/1440px.
 
-### 8.3. Mobile
+### 8.3. Web trên điện thoại
 
-- `npm run typecheck`, `npm run lint` pass.
-- Checklist thiết bị: mở tab Bản đồ, tải dữ liệu, bấm ghim, mở chi tiết, mất
-  mạng + thử lại, 6 tab không tràn, VoiceOver/TalkBack đọc được tên khu/ghim.
+- Mở `/map` bằng trình duyệt điện thoại; kiểm tra tải dữ liệu, bấm ghim, mở chi
+  tiết, mất mạng + thử lại.
+- Kiểm tra layout 320–1440 px, thao tác cảm ứng và VoiceOver/TalkBack đọc được
+  tên khu/ghim. Đây là kiểm thử web mobile-first, không phải app native.
 
 ### 8.4. Tiêu chí nghiệm thu bổ sung
 
@@ -738,11 +748,11 @@ Sửa:
 | --- | --- |
 | AC-19 | Đăng nhập admin đúng/sai hoạt động; token hết hạn bị chặn; đăng xuất xóa phiên |
 | AC-20 | Admin xem được cả hiện vật ẩn; thêm/sửa hiện vật và 5 bản dịch |
-| AC-21 | Xóa hiện vật có xác nhận; hiện vật và bản dịch biến mất khỏi web/app/map |
+| AC-21 | Xóa hiện vật có xác nhận; hiện vật và bản dịch biến mất khỏi web và bản đồ |
 | AC-22 | Admin gán khu + tọa độ; ghim hiện trên bản đồ đúng vị trí |
 | AC-23 | Web ghi nhận lượt xem công khai, không ghi `/admin`, không ghi trùng một lần điều hướng |
 | AC-24 | Biểu đồ hiển thị 7/30 ngày, có tổng lượt xem, khách duy nhất, top hiện vật |
-| AC-25 | Bản đồ web và mobile dùng cùng dữ liệu; bấm ghim mở đúng hiện vật |
+| AC-25 | Bản đồ web dùng đúng dữ liệu 3 tầng/13 khu; bấm ghim mở đúng hiện vật |
 | AC-26 | Bản đồ responsive 320–1440px, dùng được bằng bàn phím và screen reader |
 | AC-27 | Dữ liệu seed 30 ngày hiển thị trước khi có truy cập thật |
 | AC-28 | Không lưu IP/cookie cá nhân; API admin yêu cầu JWT |
@@ -751,19 +761,21 @@ Sửa:
 
 ## 9. Phân công và thứ tự đề xuất
 
-Ước lượng thô: backend 5–6 ngày, web 5–6 ngày, mobile 2–3 ngày, tài liệu/QA 1
-ngày. Ba người làm song song khoảng 1,5–2 tuần.
+Ước lượng thô: backend 5–6 ngày, web 5–6 ngày, tài liệu/QA 1 ngày. Ba người làm
+song song khoảng 1,5–2 tuần. Phần mobile 2–3 ngày từng hủy ngày 2026-11-30 nhưng
+đã khôi phục phạm vi ngày 2026-12-01; phần việc mobile còn lại chủ yếu là kiểm
+thử thiết bị thật và hoàn thiện luồng QR → deep link.
 
 > Ghi chú: A/B/C là vai trò theo PRD; khi giao việc, thay bằng tên thành viên
 > thực tế và tick vào `docs/TASKS.md`.
 
-| Giai đoạn | Backend (B) | Web (A) | Mobile (C) |
-| --- | --- | --- | --- |
-| 1. Nền dữ liệu | Schema/migration, seed admin, auth API | Chờ API; dựng trang map bằng demo data | Dựng tab map bằng demo data |
-| 2. CRUD | Admin artifacts API, map API | Nối admin UI, nút xóa | Nối API map |
-| 3. Thống kê | Analytics API, seed 30 ngày | Trang `/admin/analytics`, chart SVG | Polish map, trạng thái lỗi |
-| 4. Tích hợp | Test backend, docs API | Trang `/map`, tracking | Checklist thiết bị |
-| 5. Nghiệm thu | Hỗ trợ test | QA responsive/a11y | QA mobile |
+| Giai đoạn | Backend (B) | Web (A + C) |
+| --- | --- | --- |
+| 1. Nền dữ liệu | Schema/migration, seed admin, auth API | Chờ API; dựng trang map bằng demo data |
+| 2. CRUD | Admin artifacts API, map API | Nối admin UI, nút xóa |
+| 3. Thống kê | Analytics API, seed 30 ngày | Trang `/admin/analytics`, chart SVG |
+| 4. Tích hợp | Test backend, docs API | Trang `/map`, tracking, kiểm tra responsive |
+| 5. Nghiệm thu | Hỗ trợ test | QA responsive/a11y trên web |
 
 Task chi tiết có checkbox ở [`docs/TASKS.md`](./TASKS.md) mục **P4–P8**.
 
@@ -773,10 +785,8 @@ Task chi tiết có checkbox ở [`docs/TASKS.md`](./TASKS.md) mục **P4–P8**
 
 | Rủi ro | Cách xử lý |
 | --- | --- |
-| 6 tab làm chật thanh điều hướng mobile | Kiểm tra sớm trên 320px; rút ngắn nhãn hoặc chuyển bản đồ thành thẻ ở Trang chủ nếu cần |
 | Xóa vĩnh viễn không hoàn tác | Hộp thoại xác nhận rõ ràng; chỉ admin; có thể chụp màn hình trước khi demo |
 | Tọa độ lệch khi màn hình đổi kích thước | Lưu tọa độ theo viewBox cố định; ghim phủ bằng %; test nhiều viewport |
-| `react-native-svg` không có trong Expo Go | Kiểm tra docs SDK 58; nếu không ổn, dùng `View` absolute |
 | Analytics bị chặn bởi trình duyệt/adblock | Chấp nhận cho đồ án; ghi chú trong báo cáo; không dùng số liệu để kết luận học thuật |
 | DB cũ không được migrate | `schema.sql` idempotent + file migration + sửa setup script |
 | Demo mode và API thật lệch dữ liệu map | Dùng chung `shared/demoMuseumMap.ts`; test cả hai chế độ |
@@ -786,7 +796,7 @@ Task chi tiết có checkbox ở [`docs/TASKS.md`](./TASKS.md) mục **P4–P8**
 
 ## 11. Kịch bản demo gợi ý
 
-1. Chạy DB, backend, web, mobile; mở `/api/health` xác nhận `ok`.
+1. Chạy DB, backend, web; mở `/api/health` xác nhận `ok`.
 2. Mở `/admin/login`, đăng nhập bằng tài khoản demo.
 3. Tạo một hiện vật mới, nhập 5 bản dịch, chọn khu và đặt ghim trên bản đồ,
    xuất bản.
@@ -794,9 +804,11 @@ Task chi tiết có checkbox ở [`docs/TASKS.md`](./TASKS.md) mục **P4–P8**
 5. Mở `/admin/analytics`, chọn 7/30 ngày, chỉ ra biểu đồ và top hiện vật; giải
    thích 30 ngày đầu là seed, sau đó là dữ liệu thật.
 6. Mở `/map`, bấm ghim hiện vật vừa tạo.
-7. Mở app, vào tab **Bản đồ**, bấm cùng ghim, mở chi tiết.
-8. Quay lại admin, xóa hiện vật vừa tạo; xác nhận nó biến mất khỏi danh sách,
-   bản đồ web và app.
+7. Dùng điện thoại quét QR của hiện vật vừa tạo: máy đã cài app sẽ mở thẳng màn
+   hình chi tiết trong app (deep link), máy chưa cài mở trang web; kiểm tra nội
+   dung và ngôn ngữ.
+8. Quay lại admin, xóa hiện vật vừa tạo; xác nhận nó biến mất khỏi danh sách và
+   bản đồ web.
 
 ---
 

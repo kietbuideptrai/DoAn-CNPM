@@ -335,8 +335,17 @@ function ArtifactDetailContent({ artifact }: ArtifactDetailContentProps) {
           {speech.error && speech.voiceStatus !== "unavailable" && (
             <p className="speech-message speech-error" role="alert">{speech.error}</p>
           )}
-          <ArtifactQrCode slug={artifact.slug} title={translation.title}
-            language={translation.language_code} />
+          <ArtifactQrCode
+            slug={artifact.slug}
+            title={translation.title}
+            language={translation.language_code}
+          />
+          <a
+            className="button button-open-app"
+            href={`artifact-guide://artifacts/${artifact.slug}?lang=${translation.language_code}`}
+          >
+            Mở trong app
+          </a>
         </div>
       </div>
       <ArtifactImage className="detail-image" source={artifact.image_url}
@@ -346,6 +355,10 @@ function ArtifactDetailContent({ artifact }: ArtifactDetailContentProps) {
           <p key={`${index}-${paragraph}`}>{paragraph}</p>
         ))}
       </div>
+      <p className="next-scan-hint">
+        Nghe xong? Quét mã QR tại hiện vật tiếp theo để mở bài thuyết minh
+        khác — không cần cài ứng dụng.
+      </p>
     </article>
   );
 }

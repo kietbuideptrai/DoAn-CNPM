@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { pool } from "../db/pool";
 import { asyncHandler, HttpError } from "../middleware/errors";
 import { isLanguage, type Language } from "../services/artifacts.service";
 import { getMuseumMap, getMuseumZones } from "../services/museum-map.service";
@@ -11,7 +12,7 @@ export const museumRouter = Router();
 museumRouter.get(
   "/zones",
   asyncHandler(async (_request, response) => {
-    const zones = await cached("zones", CACHE_TTL_MS, () => getMuseumZones());
+    const zones = await cached("zones", CACHE_TTL_MS, () => getMuseumZones(pool));
     response.json({ zones });
   }),
 );
@@ -21,7 +22,7 @@ museumRouter.get(
   asyncHandler(async (request, response) => {
     const language = getRequestedLanguage(request.query.lang);
     const map = await cached(`map:${language}`, CACHE_TTL_MS, () =>
-      getMuseumMap(language),
+      getMuseumMap(language, pool),
     );
     response.json(map);
   }),

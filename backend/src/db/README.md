@@ -9,38 +9,37 @@ phương án dự phòng.
 
 1. Xác nhận project là **non-production** và đối chiếu project ref/host pooler
    với project đã duyệt. Nếu không khớp, dừng lại.
-2. Điền `DATABASE_URL` từ secret store vào `backend/.env`; giữ TLS
-   (`sslmode=require`). Không dùng `SUPABASE_ANON_KEY` cho backend/admin.
-3. Chạy `npm run setup:supabase` từ `backend/` để apply `schema.sql` và toàn bộ
-   `migrate-*.sql` theo thứ tự tên file. Script dùng client `pg`, không cần cài
-   `psql`. Nếu chạy thủ công bằng SQL Editor/`psql`, lần lượt dùng `schema.sql`
-   rồi các migration: `migrate-2026-11-28-admin-cascade.sql`,
-   `migrate-2026-11-28-analytics.sql`, `migrate-2026-11-28-map.sql`,
-   `migrate-2026-11-29-add-exhibition-topics.sql`,
-   `migrate-2026-11-29-add-scraped-artifacts.sql`,
-   `migrate-2026-11-29-local-artifact-images.sql`,
-   `migrate-2026-11-29-official-artifact-images.sql`,
-   `migrate-2026-11-30-three-floor-map.sql`.
+2. Điền `DATABASE_URL` từ secret store vào `backend/.env`; dùng
+   `sslmode=verify-full`. Không dùng `SUPABASE_ANON_KEY` cho backend/admin.
+   Nếu Node.js không tin cậy root CA, tải certificate từ **Supabase Dashboard →
+   Database → SSL Configuration → Download Certificate**, lưu ở
+   `backend/certs/supabase-root.pem`, rồi đặt
+   `DATABASE_SSL_CA=certs/supabase-root.pem`. Cấu hình CA vẫn kiểm tra hostname
+   và xác thực chain; không tắt TLS verification.
+3. Chạy `npm run setup:supabase` từ `backend/`. Script dùng client `pg`, không
+   cần cài `psql`, và chạy theo thứ tự `schema.sql` → `seed.sql` → `seed-map.sql`
+   → migration còn thiếu → `seed-map.sql` → seed admin → seed analytics. Nếu
+   chạy thủ công bằng SQL Editor/`psql`, phải giữ đúng thứ tự này; chỉ chạy
+   `seed-publish.sql` trên database mới hoặc sau reset đã xác nhận.
 
-4. Chạy seed hiện vật/bản dịch và seed khu/vị trí bằng `seed.sql`,
-   `seed-map.sql`. `seed.sql` chỉ thêm bản ghi còn thiếu; không ghi đè tên, ảnh,
-   trạng thái xuất bản hay bản dịch đã có. `seed-map.sql` đồng bộ lại 3 tầng,
-   2 cổng, 9 tiện ích, 13 khu và 25 tọa độ theo `shared/demoMuseumMap.ts`; script
-   cập nhật tọa độ của các slug seed và xóa các khu của sơ đồ 1 tầng cũ. Chạy lại
-   nhiều lần không nhân bản. Vì `seed.sql` chèn bản nháp sau vòng migration ảnh,
-   `setup:supabase` và `setup-local-db.sh` apply lại hai migration
-   `*-local-artifact-images.sql` và `*-official-artifact-images.sql` ngay sau
-   `seed.sql` để ảnh đã duyệt có mặt trên database mới. Nếu chạy thủ công, làm
-   tương tự trước khi chạy `seed-map.sql`.
-5. Chạy `npm run seed:admin` và `npm run seed:analytics` từ `backend/`, với
-   credentials lấy từ secret store; `setup:supabase` đã gồm cả hai bước này.
+   `schema_migrations` lưu tên và SHA-256 của migration đã apply. Migration đã
+   ghi nhận không được sửa; nếu cần đổi schema phải tạo file migration mới.
+   Database cũ chưa có ledger được baseline mà không chạy lại migration dữ liệu.
+
+4. `seed.sql` chỉ thêm bản ghi còn thiếu, không ghi đè tên, ảnh, trạng thái xuất
+   bản hay bản dịch. `seed-map.sql` đồng bộ metadata **3 tầng, 13 khu** theo
+   `shared/demoMuseumMap.ts`, chuyển vị trí từ các zone cũ và chỉ gán tọa độ seed
+   khi hiện vật chưa có cặp tọa độ hợp lệ. Tọa độ do admin chỉnh được giữ nguyên.
+5. `npm run seed:admin` chỉ tạo tài khoản nếu email chưa tồn tại.
+   `npm run seed:analytics` tạo 30 ngày dữ liệu deterministic trong transaction,
+   bỏ qua nếu bảng đã có dữ liệu; `--force` chỉ chấp nhận target Supabase
+   non-production đã đối chiếu. `setup:supabase` đã gồm cả hai bước.
 6. Kiểm tra bằng các file `verify-*.sql` (chỉ đọc) và gọi `/api/health`,
    `/api/languages`, `/api/artifacts?lang=vi`, `/api/museum/map`.
 
 Không chạy schema/migration/seed trên database production hoặc project chưa được
-xác nhận. Có thể dùng `npm run setup:supabase` (`--seed-only` nếu đã có schema)
-thay cho việc gọi từng lệnh `psql`; script tự đối chiếu project ref/host và chạy
-theo thứ tự schema → migration → seed → admin → analytics.
+xác nhận. Dùng `npm run setup:supabase` (`--seed-only` nếu đã có schema) thay cho
+việc gọi từng lệnh `psql`; script tự đối chiếu project ref/host/user/TLS.
 
 ## Local dự phòng (Podman)
 
@@ -48,10 +47,11 @@ theo thứ tự schema → migration → seed → admin → analytics.
 bash backend/scripts/setup-local-db.sh
 ```
 
-Script dựng container `studyhub-postgres`, tạo schema nếu chưa có, áp dụng toàn
-bộ migration theo thứ tự, nạp `seed.sql`/`seed-map.sql` rồi xuất bản 25 slug đã
-duyệt. Không coi kết quả local là dữ liệu nghiệm thu; nguồn chuẩn vẫn là project
-Supabase non-production.
+Script dựng container `studyhub-postgres`, áp dụng schema/seed/migration theo
+thứ tự phụ thuộc và nạp 3 tầng/13 khu/25 vị trí. Chỉ database local mới được
+xuất bản 25 mục demo; dữ liệu cũ giữ nguyên trạng thái và tọa độ hợp lệ. Đối
+chiếu slug hiện hành trong `src/db/seed-map.sql` trước khi dùng. Không coi kết
+quả local là dữ liệu nghiệm thu.
 
 ## Tài khoản quản trị
 

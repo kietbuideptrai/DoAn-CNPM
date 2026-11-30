@@ -1,7 +1,7 @@
 -- Sơ đồ 3 tầng (Tầng Trệt, Lầu 1, Lầu 2) với 13 khu vực, 2 cổng và tiện ích.
 -- Mỗi tầng dùng hệ tọa độ 1000 x 600; khớp shared/demoMuseumMap.ts.
--- Chạy lại an toàn: cập nhật đúng dữ liệu seed, không nhân bản. Vì hệ tọa độ đã
--- đổi từ 1 tầng sang 3 tầng, 11 hiện vật mẫu được gán lại vị trí chuẩn.
+-- Chạy lại an toàn: cập nhật dữ liệu khu/tầng, chỉ gán vị trí cho hiện vật
+-- chưa có tọa độ để không ghi đè vị trí admin đã chỉnh sửa.
 INSERT INTO museum_floors (id, name_vi, name_en, flow_direction_vi, flow_direction_en, sort_order)
 VALUES
   ('ground_floor', 'Tầng Trệt', 'Ground Floor', '', '', 1),
@@ -110,7 +110,12 @@ FROM (VALUES
   ('chu-de-dien-bien-phu-cauchetier', 'zone-1', 700, 110),
   ('chu-de-mien-bac-1965-felix-greene', 'zone-1', 900, 110)
 ) AS positions(slug, zone_id, map_x, map_y)
-WHERE artifacts.slug = positions.slug;
+WHERE artifacts.slug = positions.slug
+  AND (
+    artifacts.map_x IS NULL
+    OR artifacts.map_y IS NULL
+    OR artifacts.zone_id IN ('sanh', 'phong-1', 'phong-2', 'phong-3', 'phong-4', 'phong-5', 'hanh-lang')
+  );
 
 DELETE FROM museum_zones
 WHERE id IN ('sanh', 'phong-1', 'phong-2', 'phong-3', 'phong-4', 'phong-5', 'hanh-lang');

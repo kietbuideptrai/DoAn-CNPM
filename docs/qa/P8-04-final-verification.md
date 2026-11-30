@@ -1,12 +1,21 @@
 # P8-04 — Kiểm tra chốt trước khi báo cáo (2026-11-28)
 
+> **Cập nhật 2026-11-30 (lịch sử):** ứng dụng di động riêng từng bị loại khỏi
+> phạm vi; nghiệm thu khi đó chỉ tính trên web mobile-first + backend.
+>
+> **Cập nhật 2026-12-01:** quyết định trên đã bị **đảo lại** — app Expo trở lại
+> phạm vi, luồng chính là QR → deep link mở app tại màn hình chi tiết → TTS.
+> Kết quả các lệnh chạy ngày 28/11 bên dưới giữ nguyên làm lịch sử; kết luận
+> "nghiệm thu chỉ tính trên web" không còn hiện hành, phần kiểm thử mobile trên
+> thiết bị thật cần thực hiện lại theo phạm vi mới.
+
 ## Lệnh đã chạy
 
 | Lệnh | Kết quả |
 | --- | --- |
 | `cd backend && npm test && npm run build` | Đạt — 14 test, 4 suite; `tsc` không lỗi |
 | `cd web && npm test && npm run build` | Đạt — 55 test / 8 file; build Vite thành công |
-| `cd mobile && npm run typecheck && npm run lint` | Đạt — không lỗi |
+| `cd mobile && npm run typecheck && npm run lint` | Đạt — không lỗi (lịch sử 28/11; app bỏ 30/11, khôi phục 01/12) |
 
 Node v22.23.1, npm 10.9.8. Các thư mục `node_modules` đã có sẵn.
 
@@ -25,7 +34,7 @@ như `backend/scripts/setup-local-db.sh`.
 | `GET /api/artifacts?lang=vi`, `GET /api/languages` | 200, dữ liệu đúng |
 
 Kịch bản demo mở rộng của phụ lục A (đăng nhập admin → tạo hiện vật + ghim →
-analytics → map web/mobile → xóa) **chưa chạy được**: các task P4–P7 chưa có
+analytics → bản đồ web → xóa) **chưa chạy được**: các task P4–P7 chưa có
 mã nguồn tương ứng. Cụ thể, backend chỉ đăng ký `/api/artifacts`,
 `/api/languages`, `/api/health`; `/api/admin/analytics/summary` và
 `/api/museum/map` đều trả 404. Các script `seed:admin`, `seed:analytics` cũng

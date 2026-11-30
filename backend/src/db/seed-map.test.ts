@@ -265,8 +265,10 @@ describe("three-floor museum map seed", () => {
         `${position.slug} is outside ${position.zoneId}`,
       );
     }
-    assert.match(seed, /WHERE artifacts\.slug = positions\.slug;/);
-    assert.doesNotMatch(seed, /artifacts\.map_x IS NULL/);
-    assert.match(seed, /DELETE FROM museum_zones/);
+    assert.match(seed, /WHERE artifacts\.slug = positions\.slug/u);
+    assert.match(seed, /artifacts\.map_x IS NULL/u);
+    assert.match(seed, /artifacts\.map_y IS NULL/u);
+    assert.match(seed, /artifacts\.zone_id IN \('sanh'/u);
+    assert.match(seed, /DELETE FROM museum_zones/u);
   });
 });

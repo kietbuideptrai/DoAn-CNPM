@@ -132,8 +132,8 @@ async function main(): Promise<void> {
         [slugs],
       );
       found.rows.forEach((row) => idBySlug.set(row.slug, row.id));
-    } catch (error) {
-      console.error(`Lỗi khi truy vấn database: ${error.message}`);
+    } catch {
+      console.error("Không thể truy vấn database để kiểm tra slug.");
       await pool.end();
       process.exit(1);
     }
@@ -205,10 +205,9 @@ async function main(): Promise<void> {
         ? `Đã ghi ${translations.length} bản dịch và cập nhật ${metaBySlug.size} hiện vật.`
         : `Đã thêm bản dịch còn thiếu; giữ nguyên metadata và bản dịch hiện có.`,
     );
-  } catch (error) {
+  } catch {
     await client.query("ROLLBACK");
-    const detail = error instanceof Error ? error.message : String(error);
-    console.error(`Lỗi khi ghi vào database: ${detail}`);
+    console.error("Không thể ghi bản dịch vào database; transaction đã rollback.");
     process.exitCode = 1;
   } finally {
     client.release();
@@ -216,7 +215,7 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((error: unknown) => {
-  console.error("Import thất bại:", error);
+main().catch(() => {
+  console.error("Import thất bại.");
   process.exit(1);
 });

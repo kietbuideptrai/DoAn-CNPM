@@ -219,6 +219,28 @@ p {
   background: #10553f;
 }
 
+.button-open-app {
+  justify-content: center;
+  border: 1px solid var(--color-green);
+  color: var(--color-green);
+  text-decoration: none;
+}
+
+.button-open-app:hover {
+  background: rgba(21, 101, 77, 0.08);
+}
+
+.next-scan-hint {
+  margin-top: 22px;
+  padding: 14px 16px;
+  border: 1px dashed var(--color-border);
+  border-radius: 10px;
+  background: var(--color-paper);
+  color: var(--color-muted);
+  font-size: calc(var(--font-scale) * 14px);
+  line-height: 1.5;
+}
+
 .button-primary:disabled,
 .button-listen:disabled,
 .button-stop:disabled {

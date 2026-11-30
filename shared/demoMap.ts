@@ -1,6 +1,6 @@
 // Giữ file này làm điểm nhập cũ cho các client đã dùng shared/demoMap.
-// Dữ liệu demo bản đồ được định nghĩa tại shared/demoMuseumMap.ts để web và
-// mobile dùng chung một nguồn duy nhất.
+// Dữ liệu demo bản đồ được định nghĩa tại shared/demoMuseumMap.ts để web
+// và mobile dùng một nguồn duy nhất.
 export {
   demoMapArtifactPositions,
   demoZones,

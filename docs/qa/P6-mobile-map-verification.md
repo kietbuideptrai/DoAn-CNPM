@@ -49,3 +49,51 @@ Không có lỗi code chặn demo bản đồ trên web/mobile. Các kiểm tra 
 đối chiếu API thật đã đạt. Phần còn lại là nghiệm thu trên thiết bị thật
 (MOB-20…MOB-25), phải do người có điện thoại Android/iOS thực hiện trước khi
 đánh dấu issue #27 là pass về mặt thiết bị.
+
+## Cập nhật kiểm tra tĩnh (2026-11-30)
+
+Chạy lại `npm run typecheck` và `npm run lint` trong `mobile/`: cả hai đều đạt.
+Lần lint đầu tiên báo lỗi phân giải alias TypeScript (`@/...`) do cấu hình ESLint
+flat chưa trỏ tới `tsconfig.json`; đã thêm TypeScript import resolver trong
+`mobile/eslint.config.js` và chạy lại thành công. Thiết bị thật, thao tác chạm,
+TalkBack và VoiceOver vẫn chưa được kiểm chứng.
+
+## Cập nhật Expo Web (2026-11-30)
+
+Chạy demo mode bằng Expo Web trên Chrome headless, viewport 390 × 844:
+
+- `npm run typecheck`, `npm run lint` và `npm test`: **Đạt** (4/4 test API client).
+- 6 route tab: **Đạt** (`/`, `/artifacts`, `/scan`, `/favorites`, `/profile`,
+  `/map`).
+- Bản đồ: **Đạt** cho 13 khu (4/4/5 theo tầng), 25 hiện vật duy nhất, chuyển đủ
+  3 tầng và hiển thị ghim đúng vị trí.
+- Điều hướng: **Đạt** khi chạm ghim và dòng trong danh sách theo khu; cả hai mở
+  đúng `/artifacts/<slug>`.
+- Phát hiện và sửa lỗi Expo Web: `Link asChild` ghi đè style của `Pressable`, làm
+  ghim hiển thị thành dãy số trong luồng layout thường. Màn hình bản đồ hiện dùng
+  `router.push` trực tiếp từ `Pressable` cho ghim và dòng danh sách.
+- Camera, TTS, thao tác chạm thật, TalkBack/VoiceOver và viewport 320 px trên
+  thiết bị vẫn **Blocked**; kết quả web không thay thế nghiệm thu thiết bị.
+
+## Cập nhật sau rà soát P6 (2026-11-30)
+
+- Bổ sung `npm test` cho mobile để khóa hành vi demo không gọi mạng, API mode,
+  parse dữ liệu, lỗi mạng, abort và mở chi tiết từ các ghim demo.
+- Kiểm tra mới nhất: `npm test` 4/4, `npm run typecheck` và `npm run lint` đều
+  pass.
+- Khi bật demo mode, app hiển thị nhãn minh bạch rằng đang dùng dữ liệu mẫu;
+  app không tự chuyển sang dữ liệu mẫu khi API thật lỗi.
+- Dữ liệu chuẩn trong `shared/demoMuseumMap.ts` và `backend/src/db/seed-map.sql`
+  gồm 13 khu và 25 vị trí. API live được kiểm tra ngày 2026-11-29 trả 7 khu/8
+  hiện vật; nguyên nhân chênh lệch so với demo/seed hiện tại chưa được xác minh.
+  Không dùng số liệu live đó làm số lượng bắt buộc cho demo.
+- Smoke test trên Expo Web xác nhận demo hiển thị danh sách hiện vật và map;
+  chạm ghim mở đúng trang chi tiết. Kiểm tra viewport 320 px cho thấy tab bar
+  chiếm đúng 320 px với 6 tab bằng nhau (khoảng 53 px/tab).
+- App hiển thị banner đa ngôn ngữ báo đang ở demo mode. Banner không tự xuất hiện
+  khi API mode được chọn; lỗi API vẫn hiển thị rõ thay vì âm thầm đổi dữ liệu.
+- Backend API thật hiện chưa được nghiệm thu do health 503 / map API 500 khi
+  database TLS chưa sẵn sàng. TalkBack/VoiceOver và thiết bị Android/iOS thật
+  vẫn Blocked; không xem kiểm tra Expo Web là thay thế cho các bước đó.
+- Chạy app với `EXPO_PUBLIC_DEMO_MODE=false` trên Expo Web xác nhận banner demo
+  không hiện và lỗi HTTP 500 được báo rõ; app không tự đổi sang dữ liệu demo.

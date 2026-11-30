@@ -1,27 +1,16 @@
 import assert from "node:assert/strict";
-import { afterEach, describe, it } from "node:test";
-import { pool } from "../db/pool";
-import { getMuseumMap, getMuseumZones } from "./museum-map.service";
+import { describe, it } from "node:test";
+import {
+  getMuseumMap,
+  getMuseumZones,
+  type MuseumMapQuery,
+} from "./museum-map.service";
 
 type QueryStub = (sql: string, values?: unknown[]) => Promise<{ rows: unknown[] }>;
 
-const originalQueryDescriptor = Object.getOwnPropertyDescriptor(pool, "query");
-
-function stubQuery(stub: QueryStub): void {
-  Object.defineProperty(pool, "query", {
-    configurable: true,
-    writable: true,
-    value: stub,
-  });
+function stubQuery(stub: QueryStub): MuseumMapQuery {
+  return { query: stub } as MuseumMapQuery;
 }
-
-afterEach(() => {
-  if (originalQueryDescriptor) {
-    Object.defineProperty(pool, "query", originalQueryDescriptor);
-    return;
-  }
-  delete (pool as unknown as Record<string, unknown>).query;
-});
 
 const zoneRows = [
   {
@@ -81,13 +70,13 @@ const facilityRows = [
 
 describe("museum map service", () => {
   it("returns zones ordered by sort_order with numeric coordinates", async () => {
-    stubQuery(async (sql) => {
+    const query = stubQuery(async (sql) => {
       assert.match(sql, /FROM museum_zones/);
       assert.match(sql, /ORDER BY sort_order, id/);
       return { rows: zoneRows };
     });
 
-    const zones = await getMuseumZones();
+    const zones = await getMuseumZones(query);
 
     assert.equal(zones.length, 1);
     assert.deepEqual(zones[0], {
@@ -112,8 +101,7 @@ describe("museum map service", () => {
 
   it("splits published artifacts into placed and unplaced lists", async () => {
     const queries: Array<{ sql: string; values?: unknown[] }> = [];
-
-    stubQuery(async (sql, values) => {
+    const query = stubQuery(async (sql, values) => {
       queries.push({ sql, values });
       if (sql.includes("FROM museum_floors")) {
         return { rows: floorRows };
@@ -148,6 +136,7 @@ describe("museum map service", () => {
             {
               slug: "chua-co-toa-do",
               title: "Hiện vật chưa có vị trí",
+              summary: "Chưa có mô tả.",
               image_url: "https://example.test/unplaced.jpg",
             },
           ],
@@ -156,7 +145,7 @@ describe("museum map service", () => {
       throw new Error(`Unexpected query: ${sql}`);
     });
 
-    const result = await getMuseumMap("ja");
+    const result = await getMuseumMap("ja", query);
 
     assert.deepEqual(result.floors, [
       {
@@ -194,6 +183,7 @@ describe("museum map service", () => {
       {
         slug: "chua-co-toa-do",
         title: "Hiện vật chưa có vị trí",
+        summary: "Chưa có mô tả.",
         image_url: "https://example.test/unplaced.jpg",
       },
     ]);
@@ -205,6 +195,22 @@ describe("museum map service", () => {
     assert.ok(
       artifactQueries.every((query) => query.values?.[0] === "ja"),
       "both artifact queries must use the requested language",
+    );
+    assert.ok(
+      artifactQueries.every((query) =>
+        query.sql.includes(
+          "COALESCE(requested.title, vietnamese.title, artifact.name) AS title",
+        ),
+      ),
+      "artifact titles must fall back to the stored name",
+    );
+    assert.ok(
+      artifactQueries.every((query) =>
+        query.sql.includes(
+          "COALESCE(requested.summary, vietnamese.summary, '') AS summary",
+        ),
+      ),
+      "artifact summaries must always be strings",
     );
   });
 });

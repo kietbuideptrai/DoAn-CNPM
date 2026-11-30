@@ -67,7 +67,7 @@ adminRouter.get(
 adminRouter.get(
   "/artifacts",
   asyncHandler(async (_request, response) => {
-    response.json({ artifacts: await listAdminArtifacts() });
+    response.json({ artifacts: await listAdminArtifacts(pool) });
   }),
 );
 
@@ -76,6 +76,7 @@ adminRouter.post(
   asyncHandler(async (request, response) => {
     const created = await createAdminArtifact(
       parseAdminArtifactInput(request.body),
+      pool,
     );
     invalidateReadCache();
     response.status(201).json(created);
@@ -85,7 +86,7 @@ adminRouter.post(
 adminRouter.get(
   "/artifacts/:id",
   asyncHandler(async (request, response) => {
-    const artifact = await getAdminArtifact(request.params.id);
+    const artifact = await getAdminArtifact(request.params.id, pool);
     if (!artifact) {
       throw new HttpError(404, "Không tìm thấy hiện vật");
     }
@@ -99,6 +100,7 @@ adminRouter.patch(
     await updateAdminArtifact(
       request.params.id,
       parseAdminArtifactPatch(request.body),
+      pool,
     );
     invalidateReadCache();
     response.status(204).end();
@@ -108,7 +110,7 @@ adminRouter.patch(
 adminRouter.delete(
   "/artifacts/:id",
   asyncHandler(async (request, response) => {
-    await deleteAdminArtifact(request.params.id);
+    await deleteAdminArtifact(request.params.id, pool);
     invalidateReadCache();
     response.status(204).end();
   }),
@@ -125,6 +127,7 @@ adminRouter.put(
       request.params.id,
       parsed.language,
       parsed.fields,
+      pool,
     );
     invalidateReadCache();
     response.status(204).end();

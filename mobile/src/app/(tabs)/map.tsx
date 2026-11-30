@@ -1,4 +1,4 @@
-import { Link } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -302,33 +302,31 @@ function MuseumDiagram({
       ))}
 
       {items.map(({ artifact, number, zone }) => (
-        <Link
-          asChild
-          href={{
-            pathname: "/artifacts/[slug]",
-            params: { slug: artifact.slug },
-          }}
+        <Pressable
+          accessibilityLabel={t("mapPinLabel", {
+            number,
+            title: artifact.title,
+            zone: zone?.name ?? t("mapOtherZones"),
+          })}
+          accessibilityRole="button"
           key={artifact.slug}
+          onPress={() =>
+            router.push({
+              pathname: "/artifacts/[slug]",
+              params: { slug: artifact.slug },
+            })
+          }
+          style={({ pressed }) => [
+            styles.pin,
+            {
+              left: asPercent(artifact.x, MUSEUM_MAP_WIDTH),
+              top: asPercent(artifact.y, MUSEUM_MAP_HEIGHT),
+            },
+            pressed && styles.pinPressed,
+          ]}
         >
-          <Pressable
-            accessibilityLabel={t("mapPinLabel", {
-              number,
-              title: artifact.title,
-              zone: zone?.name ?? t("mapOtherZones"),
-            })}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.pin,
-              {
-                left: asPercent(artifact.x, MUSEUM_MAP_WIDTH),
-                top: asPercent(artifact.y, MUSEUM_MAP_HEIGHT),
-              },
-              pressed && styles.pinPressed,
-            ]}
-          >
-            <Text style={styles.pinText}>{number}</Text>
-          </Pressable>
-        </Link>
+          <Text style={styles.pinText}>{number}</Text>
+        </Pressable>
       ))}
     </View>
   );
@@ -357,38 +355,36 @@ function ZoneArtifactGroup({
         {heading}
       </Text>
       {group.items.map(({ artifact, number }) => (
-        <Link
-          asChild
-          href={{
-            pathname: "/artifacts/[slug]",
-            params: { slug: artifact.slug },
-          }}
+        <Pressable
+          accessibilityLabel={t("mapOpenArtifact", { title: artifact.title })}
+          accessibilityRole="button"
           key={artifact.slug}
+          onPress={() =>
+            router.push({
+              pathname: "/artifacts/[slug]",
+              params: { slug: artifact.slug },
+            })
+          }
+          style={({ pressed }) => [
+            styles.row,
+            pressed && styles.rowPressed,
+          ]}
         >
-          <Pressable
-            accessibilityLabel={t("mapOpenArtifact", { title: artifact.title })}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.row,
-              pressed && styles.rowPressed,
-            ]}
-          >
-            <View style={styles.numberBadge}>
-              <Text style={styles.numberBadgeText}>{number}</Text>
-            </View>
-            <View style={styles.rowText}>
-              <Text numberOfLines={2} style={styles.rowTitle}>
-                {artifact.title}
+          <View style={styles.numberBadge}>
+            <Text style={styles.numberBadgeText}>{number}</Text>
+          </View>
+          <View style={styles.rowText}>
+            <Text numberOfLines={2} style={styles.rowTitle}>
+              {artifact.title}
+            </Text>
+            {artifact.summary ? (
+              <Text numberOfLines={2} style={styles.rowSummary}>
+                {artifact.summary}
               </Text>
-              {artifact.summary ? (
-                <Text numberOfLines={2} style={styles.rowSummary}>
-                  {artifact.summary}
-                </Text>
-              ) : null}
-            </View>
-            <Text style={styles.arrow}>›</Text>
-          </Pressable>
-        </Link>
+            ) : null}
+          </View>
+          <Text style={styles.arrow}>›</Text>
+        </Pressable>
       ))}
     </View>
   );

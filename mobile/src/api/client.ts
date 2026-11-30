@@ -95,7 +95,7 @@ export function getMuseumMap(
   );
 }
 
-function isDemoMode(): boolean {
+export function isDemoMode(): boolean {
   return process.env.EXPO_PUBLIC_DEMO_MODE === "true";
 }
 

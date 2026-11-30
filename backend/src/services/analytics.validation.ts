@@ -32,11 +32,50 @@ export function parsePageViewInput(body: unknown): PageViewInput {
   };
 }
 export function parseAnalyticsDays(value: unknown): AnalyticsDays {
-  if (value === "7" || value === 7) return 7;
-  if (value === "30" || value === 30) return 30;
+  if (value === undefined) {
+    return 30;
+  }
+  if (value === "7" || value === 7) {
+    return 7;
+  }
+  if (value === "30" || value === 30) {
+    return 30;
+  }
+
   throw new HttpError(400, "Khoảng thời gian thống kê không hợp lệ");
 }
 function normalizePathname(path: string): string {
-  const withoutQuery = path.split(/[?#]/u, 1)[0] ?? "";
-  return (withoutQuery.replace(/\/+$/u, "") || "/").toLowerCase();
+  let decoded = path;
+  while (true) {
+    let next: string;
+    try {
+      next = decodeURIComponent(decoded);
+    } catch {
+      throw new HttpError(400, "Đường dẫn không hợp lệ");
+    }
+    if (next === decoded) {
+      break;
+    }
+    decoded = next;
+  }
+
+  if (/[\u0000-\u001f\u007f]/u.test(decoded)) {
+    throw new HttpError(400, "Đường dẫn không hợp lệ");
+  }
+
+  const withoutQuery = decoded.split(/[?#]/u, 1)[0] ?? "";
+  const segments: string[] = [];
+  for (const segment of withoutQuery.replaceAll("\\", "/").split("/")) {
+    if (!segment || segment === ".") {
+      continue;
+    }
+    if (segment === "..") {
+      segments.pop();
+      continue;
+    }
+    segments.push(segment);
+  }
+
+  const normalized = `/${segments.join("/")}`.replace(/\/+$/u, "");
+  return (normalized || "/").toLowerCase();
 }

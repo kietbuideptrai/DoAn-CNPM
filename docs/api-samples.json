@@ -1,5 +1,9 @@
 {
   "_note": "Bộ mẫu request/response cho tài liệu API backend Supabase-first (issue #13). Mọi host, token, email, UUID và slug đều là placeholder/minh họa, không phải dữ liệu nghiệm thu và không chứa credential thật. Khi chạy thử, chỉ trỏ tới project Supabase non-production đã được đối chiếu.",
+  "_clients": {
+    "web": "web/src/api/ — cấu hình qua VITE_API_URL; demo mode VITE_DEMO_MODE=true dùng shared/demoArtifacts.ts và shared/demoMuseumMap.ts.",
+    "mobile": "App Expo (khôi phục phạm vi 2026-12-01) dùng chung backend API qua mobile/src/api/client.ts — cấu hình qua EXPO_PUBLIC_API_URL (IP LAN khi demo, HTTPS công khai khi phát hành); demo mode EXPO_PUBLIC_DEMO_MODE=true dùng cùng dữ liệu demo shared/."
+  },
   "artifactDetail": {
     "slug": "tank-001",
     "image_url": "https://example.test/tank-001.jpg",
@@ -57,9 +61,9 @@
             "slug": "a-1-skyraider",
             "category": "Phương tiện",
             "is_published": true,
-            "zone_id": "phong-1",
-            "map_x": 120,
-            "map_y": 130
+            "zone_id": "zone-13",
+            "map_x": 330,
+            "map_y": 505
           },
           {
             "id": "22222222-2222-4222-8222-222222222222",
@@ -89,9 +93,9 @@
         "slug": "a-1-skyraider",
         "category": "Phương tiện",
         "image_url": "https://example.test/a-1-skyraider.jpg",
-        "zone_id": "phong-1",
-        "map_x": 120,
-        "map_y": 130
+        "zone_id": "zone-13",
+        "map_x": 330,
+        "map_y": 505
       }
     },
     "response": {

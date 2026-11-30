@@ -1,8 +1,8 @@
 # Mobile
 
 Ứng dụng Expo/React Native: danh sách, tìm kiếm, quét QR, chi tiết hiện vật,
-nghe thuyết minh, yêu thích, cỡ chữ và tab **Bản đồ** (3 tầng/13 khu/25 ghim).
-Giao diện đổi theo ngôn ngữ đã chọn (vi/en/zh/ja/ko).
+nghe thuyết minh, yêu thích, cỡ chữ và tab **Bản đồ** (13 khu/25 ghim, 3 tầng). Giao diện
+đổi theo ngôn ngữ đã chọn (vi/en/zh/ja/ko).
 
 ## Cài đặt
 

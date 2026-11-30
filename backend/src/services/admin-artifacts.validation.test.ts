@@ -65,11 +65,22 @@ describe("admin artifact input", () => {
     );
   });
 
-  it("parses partial patches including the publication flag", () => {
+  it("parses partial patches and rejects a lone coordinate", () => {
     assert.deepEqual(
       parseAdminArtifactPatch({ is_published: false, category: "" }),
       { is_published: false, category: "" },
     );
+    assert.deepEqual(
+      parseAdminArtifactPatch({ map_x: 120, map_y: 80 }),
+      { map_x: 120, map_y: 80 },
+    );
+    assert.deepEqual(
+      parseAdminArtifactPatch({ map_x: null, map_y: null }),
+      { map_x: null, map_y: null },
+    );
+    assertBadRequest(() => parseAdminArtifactPatch({ map_x: 120 }));
+    assert.deepEqual(parseAdminArtifactPatch({ map_y: null }), { map_y: null });
+    assertBadRequest(() => parseAdminArtifactPatch({ map_x: 120, map_y: null }));
     assertBadRequest(() => parseAdminArtifactPatch({ is_published: "false" }));
     assertBadRequest(() => parseAdminArtifactPatch({}));
   });

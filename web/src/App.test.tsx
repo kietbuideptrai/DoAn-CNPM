@@ -97,7 +97,7 @@ describe("artifact detail page", () => {
     const dialog = screen.getByRole("dialog");
     const acceptButton = screen.getByRole("button", { name: "Xem tiếng Anh" });
     const cancelButton = screen.getByRole("button", { name: "Hủy" });
-    expect(document.activeElement).toBe(cancelButton);
+    await waitFor(() => expect(document.activeElement).toBe(cancelButton));
 
     fireEvent.keyDown(dialog, { key: "Tab" });
     expect(document.activeElement).toBe(acceptButton);
@@ -166,6 +166,38 @@ describe("artifact detail page", () => {
         name: "http://localhost:5173/artifacts/tank-001?lang=en",
       }),
     ).toBeTruthy();
+    expect(screen.getByRole("note").textContent).toContain(
+      "domain HTTPS công khai",
+    );
+  });
+
+  it("uses the configured public website URL for scan-to-web QR codes", async () => {
+    vi.stubEnv("VITE_PUBLIC_URL", "https://museum.example");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify(apiSamples.artifactDetail), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      ),
+    );
+
+    renderApp("/artifacts/tank-001?lang=en");
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Hiện QR để quét" }),
+    );
+
+    const qrImage = await screen.findByRole("img", {
+      name: "Mã QR mở hiện vật Historic tank",
+    });
+    expect(qrImage.getAttribute("src")).toMatch(/^data:image\/png;base64,/u);
+    expect(
+      screen.getByRole("link", {
+        name: "https://museum.example/artifacts/tank-001?lang=en",
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("note")).toBeNull();
   });
 
   it("loads English only after confirmation without changing the selected language or auto-playing TTS", async () => {

@@ -3,7 +3,10 @@
 Các lệnh dưới đây dùng host giả `https://api.example.test` và placeholder.
 Đây là ví dụ tài liệu, **không phải dữ liệu nghiệm thu** và không chứa
 connection string, project ref hay credential thật. Các ví dụ request/response
-tương ứng nằm trong [api-samples.json](./api-samples.json).
+tương ứng nằm trong [api-samples.json](./api-samples.json). Client của API gồm
+web (`web/src/api/`, cấu hình qua `VITE_API_URL`) và app Expo
+(`mobile/src/api/client.ts`, cấu hình qua `EXPO_PUBLIC_API_URL`) — app đã khôi
+phục phạm vi 2026-12-01 và dùng chung các endpoint công khai bên dưới.
 
 ## Quy tắc trước khi chạy
 
@@ -56,9 +59,9 @@ curl -sS -X PATCH "$API_BASE_URL/api/admin/artifacts/11111111-1111-4111-8111-111
         "slug": "a-1-skyraider",
         "category": "Phương tiện",
         "image_url": "https://example.test/a-1-skyraider.jpg",
-        "zone_id": "phong-1",
-        "map_x": 120,
-        "map_y": 130
+        "zone_id": "zone-13",
+        "map_x": 330,
+        "map_y": 505
       }'
 # 204 (không có body)
 ```
@@ -79,11 +82,14 @@ curl -sS "$API_BASE_URL/api/museum/zones"
 curl -sS "$API_BASE_URL/api/museum/map?lang=vi"
 ```
 
-`GET /api/museum/map?lang=vi` trả `{ "zones": [...], "artifacts": [...] }`
-và có thể có `unplaced_artifacts`. Chỉ hiện vật đã xuất bản và có tọa độ mới
-nằm trong `artifacts`; thiếu bản dịch thì fallback `vi`. Đã đối chiếu live ngày
-2026-11-29: 13 khu, 3 tầng, 25 mục, 0 mục chưa có vị trí. `mobile/src/api/client.ts`
-và web dùng cùng shape này; `shared/demoMuseumMap.ts` chỉ thay fetch khi bật demo mode.
+`GET /api/museum/map?lang=vi` trả đầy đủ `floors`, `entrances`, `facilities`,
+`zones`, `artifacts` và `unplaced_artifacts`. Chỉ hiện vật đã xuất bản và có đủ
+vị trí mới nằm trong `artifacts`; tiêu đề fallback theo thứ tự ngôn ngữ yêu cầu
+→ `vi` → tên lưu trong DB, mô tả không có thì trả chuỗi rỗng. Phạm vi demo hiện
+hành: 3 tầng, 13 khu, 25 mục có vị trí, 125 bản dịch. `web/src/api/museumClient.ts`
+và `mobile/src/api/client.ts` (app Expo, base URL đặt qua `EXPO_PUBLIC_API_URL`)
+cùng dùng shape này; `shared/demoMuseumMap.ts` chỉ thay fetch khi bật demo mode
+(`VITE_DEMO_MODE=true` trên web, `EXPO_PUBLIC_DEMO_MODE=true` trên mobile).
 
 ## Analytics
 

@@ -91,16 +91,23 @@ describe("page view validation", () => {
       "/admin/analytics",
       "/admin?tab=1",
       "/ADMIN/analytics",
+      "//admin//analytics",
+      "/%61dmin/analytics",
+      "/admin%2fanalytics",
+      "/foo/../admin",
+      "/admin\\analytics",
+      "/%2561dmin/analytics",
+      "/%25252561dmin/analytics",
     ]) {
       assertBadRequest(() => parsePageViewInput({ visitor_id, path }));
     }
   });
 
-  it("accepts only 7 or 30 day ranges", () => {
+  it("defaults to 30 days and accepts only 7 or 30 day ranges", () => {
+    assert.equal(parseAnalyticsDays(undefined), 30);
     assert.equal(parseAnalyticsDays("7"), 7);
     assert.equal(parseAnalyticsDays(30), 30);
     assertBadRequest(() => parseAnalyticsDays("14"));
-    assertBadRequest(() => parseAnalyticsDays(undefined));
     assertBadRequest(() => parseAnalyticsDays(["7", "30"]));
   });
 });

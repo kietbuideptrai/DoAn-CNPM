@@ -39,17 +39,31 @@ psql_run() {
   podman exec -i "$CONTAINER" psql -U postgres -d "$DB_NAME" -v ON_ERROR_STOP=1 "$@"
 }
 
+fresh_database=0
 if [ -z "$(psql_run -tAc "SELECT to_regclass('public.artifacts')")" ]; then
-  psql_run < "${ROOT}/src/db/schema.sql"
-  echo "Đã tạo schema."
-else
-  echo "Schema đã tồn tại, bỏ qua."
+  fresh_database=1
+fi
+existing_floors=0
+if [ -n "$(psql_run -tAc "SELECT to_regclass('public.museum_floors')")" ]; then
+  existing_floors=1
 fi
 
-for migration in "${ROOT}"/src/db/migrate-*.sql; do
-  psql_run < "${migration}" >/dev/null
-done
-echo "Đã áp dụng các migration."
+psql_run < "${ROOT}/src/db/schema.sql" >/dev/null
+echo "Đã đồng bộ schema."
+
+ledger_count="$(psql_run -tAc "SELECT COUNT(*) FROM schema_migrations")"
+if [ "$fresh_database" -eq 0 ] && [ "$existing_floors" -eq 1 ] && [ "$ledger_count" = "0" ]; then
+  for migration in "${ROOT}"/src/db/migrate-*.sql; do
+    migration_name="$(basename "$migration")"
+    digest="$(sha256sum "$migration" | cut -d' ' -f1)"
+    psql_run -v name="$migration_name" -v checksum="$digest" >/dev/null <<'SQL'
+INSERT INTO schema_migrations (name, checksum)
+VALUES (:'name', :'checksum')
+ON CONFLICT (name) DO NOTHING;
+SQL
+  done
+  echo "Đã ghi nhận migration cũ cho database hiện có."
+fi
 
 psql_run < "${ROOT}/src/db/seed.sql" >/dev/null
 
@@ -64,44 +78,40 @@ done
 psql_run < "${ROOT}/src/db/seed-map.sql" >/dev/null
 echo "Đã nạp seed, cập nhật ảnh đã duyệt và seed bản đồ 3 tầng."
 
-# Xuất bản dữ liệu mẫu để API/web/mobile đọc được.
-psql_run >/dev/null <<'SQL'
-UPDATE artifacts
-SET is_published = TRUE, updated_at = NOW()
-WHERE slug IN (
-  'a-1-skyraider',
-  'blu-82',
-  'bom-cbu-55',
-  'chu-de-che-do-lao-tu',
-  'chu-de-dien-bien-phu-cauchetier',
-  'chu-de-goro-nakamura',
-  'chu-de-hau-qua-da-cam',
-  'chu-de-hoi-niem',
-  'chu-de-ishikawa-bunyo',
-  'chu-de-khat-vong-hoa-binh',
-  'chu-de-mien-bac-1965-felix-greene',
-  'chu-de-nhung-su-that-lich-su',
-  'chu-de-the-gioi-ung-ho',
-  'chu-de-toi-ac-chien-tranh',
-  'chuong-cop-con-dao',
-  'f-5a',
-  'huy-hieu-beiheren',
-  'huy-hieu-sos',
-  'm48-patton',
-  'may-bay-a-37b',
-  'may-chem',
-  'phao-155mm',
-  'thu-phan-khac-hy',
-  'thu-xuan-thanh',
-  'uh-1-huey'
-);
+for migration in "${ROOT}"/src/db/migrate-*.sql; do
+  migration_name="$(basename "$migration")"
+  digest="$(sha256sum "$migration" | cut -d' ' -f1)"
+  applied_digest="$(psql_run -tAc "SELECT checksum FROM schema_migrations WHERE name = '$migration_name'")"
+  if [ -n "$applied_digest" ] && [ "$applied_digest" != "$digest" ]; then
+    echo "Migration $migration_name đã thay đổi sau khi apply." >&2
+    exit 1
+  fi
+  if [ -z "$applied_digest" ]; then
+    psql_run < "$migration" >/dev/null
+    psql_run -v name="$migration_name" -v checksum="$digest" >/dev/null <<'SQL'
+INSERT INTO schema_migrations (name, checksum)
+VALUES (:'name', :'checksum')
+ON CONFLICT (name) DO NOTHING;
 SQL
+  fi
+done
+echo "Đã áp dụng migration còn thiếu."
+
+psql_run < "${ROOT}/src/db/seed-map.sql" >/dev/null
+if [ "$fresh_database" -eq 1 ]; then
+  psql_run < "${ROOT}/src/db/seed-publish.sql" >/dev/null
+fi
+echo "Đã nạp seed và seed bản đồ 3 tầng."
 
 psql_run -c "
 SELECT
   COUNT(*) AS artifacts,
   COUNT(*) FILTER (WHERE is_published) AS published,
-  (SELECT COUNT(*) FROM artifact_translations) AS translations
+  (SELECT COUNT(*) FROM artifact_translations) AS translations,
+  (SELECT COUNT(*) FROM museum_zones) AS zones,
+  COUNT(*) FILTER (
+    WHERE zone_id IS NOT NULL AND map_x IS NOT NULL AND map_y IS NOT NULL
+  ) AS placed
 FROM artifacts;"
 
 echo

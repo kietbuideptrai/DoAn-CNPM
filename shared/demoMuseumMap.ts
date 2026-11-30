@@ -4,7 +4,7 @@ import type {
   MuseumMapArtifact, MuseumMapData, MuseumZone,
 } from "./types";
 
-/** Tọa độ sơ đồ dùng chung giữa web và mobile (viewBox 1000x600 cho mỗi tầng). */
+/** Tọa độ sơ đồ dùng chung cho web và mobile (viewBox 1000x600 cho mỗi tầng). */
 export const MUSEUM_MAP_WIDTH = 1000;
 export const MUSEUM_MAP_HEIGHT = 600;
 

@@ -12,7 +12,7 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import { router, useFocusEffect } from "expo-router";
 import { EmptyState } from "@/components/EmptyState";
 import { createSharedStyles, useTheme } from "@/theme";
-import { parseArtifactSlug } from "@/utils/qr";
+import { parseArtifactQr } from "@/utils/qr";
 import { useTranslation } from "@/utils/i18n";
 
 export default function ScanScreen() {
@@ -68,16 +68,16 @@ export default function ScanScreen() {
 
     didHandleScan.current = true;
     setIsScanned(true);
-    const slug = parseArtifactSlug(data);
+    const parsed = parseArtifactQr(data);
 
-    if (!slug) {
+    if (!parsed) {
       setScanError(t("invalidQr"));
       return;
     }
 
     router.push({
       pathname: "/artifacts/[slug]",
-      params: { slug },
+      params: { slug: parsed.slug, ...(parsed.lang ? { lang: parsed.lang } : {}) },
     });
   }
 
