@@ -24,3 +24,6 @@ prod-ca-*.crt
 # OS files
 .DS_Store
 web/Archive.zip
+install-demo-deps.ps1
+backend/scripts/setup-local-db.sh
+backend/scripts/setup-local-db.sh
