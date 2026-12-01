@@ -12,6 +12,20 @@ cập và bản đồ bảo tàng (xem
 
 ## Chạy nhanh
 
+### Chuẩn bị dependencies trước khi demo (Windows)
+
+Tại thư mục gốc repository, chạy một lần trước buổi demo để tải và cài đúng
+các dependency theo lockfile cho backend, web và mobile:
+
+```powershell
+.\install-demo-deps.ps1
+```
+
+Cần cài Node.js LTS (đi kèm npm) và có kết nối mạng khi tải lần đầu. Script dùng
+`npm ci`; nếu cài lỗi, nó dừng và báo rõ thư mục gặp lỗi. Lệnh này chỉ cài
+dependency, không tạo file `.env`, khởi động database/backend hay cài Expo Go
+lên điện thoại.
+
 ### Backend + Supabase non-production
 
 ```bash
