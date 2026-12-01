@@ -44,7 +44,7 @@ npm run dev
 
 Kiểm tra `http://localhost:3000/api/health`; khi backend và database đều `ok`,
 mở `http://localhost:5173`. Web có:
-- `/admin/login` - Trang đăng nhập admin (dùng tài khoản demo)
+- `/admin/login` - Trang đăng nhập admin (xem [Đăng nhập admin](#đăng-nhập-admin))
 - `/admin/analytics` - Biểu đồ thống kê lượt truy cập
 - `/map` - Bản đồ bảo tàng công khai
 
@@ -63,6 +63,41 @@ npm start                  # hoặc: npx expo start --lan (dev server cổng 808
 
 Điện thoại cài Expo Go và ở cùng Wi-Fi với máy tính; quét QR trong terminal
 Expo để mở app. Xem mục [Quét QR mở app](#quét-qr-mở-app) bên dưới.
+
+### Đăng nhập admin
+
+Khu vực quản trị dùng tài khoản lưu trong bảng `admin_users`; web đăng nhập qua
+`POST /api/admin/auth/login` và nhận token JWT có hạn 8 giờ.
+
+1. Khai báo `ADMIN_EMAIL`, `ADMIN_PASSWORD` và `ADMIN_JWT_SECRET` trong
+   `backend/.env` (lấy mật khẩu từ secret store, không commit giá trị thật).
+2. Tạo tài khoản admin:
+
+   ```bash
+   cd backend
+   npm run seed:admin
+   ```
+
+   Lệnh này chỉ thêm bản ghi khi email chưa tồn tại (`ON CONFLICT DO NOTHING`),
+   nên chạy lại **không** đổi mật khẩu của tài khoản đã có. Muốn đổi mật khẩu,
+   cập nhật `password_hash` của bản ghi trong `admin_users` bằng
+   `hashAdminPassword()` (hoặc xóa bản ghi rồi seed lại).
+3. Mở http://localhost:5173/admin/login, nhập đúng email/mật khẩu rồi bấm
+   **Đăng nhập**. Đăng nhập thành công sẽ chuyển tới `/admin` (hoặc trang quản
+   trị đã yêu cầu trước đó).
+```bash
+admin@disan.local
+Admin@12345
+```
+4. Các trang quản trị: `/admin` (tổng quan), `/admin/analytics` (thống kê),
+   `/admin/artifacts/new` (tạo hiện vật), `/admin/artifacts/:id/edit` (sửa hiện
+   vật và bản dịch).
+5. Token được lưu trong `localStorage` với khóa `adminToken`. Bấm **Đăng xuất**
+   để xóa token; khi token hết hạn hoặc bị từ chối (401), web tự xóa token và
+   đưa về `/admin/login`.
+
+Lưu ý: không dùng tài khoản demo cho production — tạo tài khoản riêng với mật
+khẩu đủ mạnh và đặt trong secret store của môi trường triển khai.
 
 ### Fallback database local
 

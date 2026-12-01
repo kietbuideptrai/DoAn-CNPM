@@ -59,3 +59,22 @@ test("nhiều request cùng lúc chỉ gọi load một lần", async () => {
   assert.deepEqual(values, [1, 1, 1]);
   assert.equal(loads, 1);
 });
+
+test("invalidation không cho response cũ ghi lại cache", async () => {
+  invalidateReadCache();
+  let resolveOld: ((value: number) => void) | undefined;
+  const oldLoad = () => new Promise<number>((resolve) => {
+    resolveOld = resolve;
+  });
+
+  const oldRequest = cached("inflight", 10_000, oldLoad);
+  invalidateReadCache();
+
+  let loads = 0;
+  const newLoad = async () => ++loads;
+  assert.equal(await cached("inflight", 10_000, newLoad), 1);
+  resolveOld?.(99);
+  assert.equal(await oldRequest, 99);
+  assert.equal(await cached("inflight", 10_000, newLoad), 1);
+  assert.equal(loads, 1);
+});

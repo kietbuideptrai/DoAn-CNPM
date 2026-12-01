@@ -9,12 +9,14 @@ interface CacheEntry<T> {
 
 const entries = new Map<string, CacheEntry<unknown>>();
 const pending = new Map<string, Promise<unknown>>();
+let generation = 0;
 
 export async function cached<T>(
   key: string,
   ttlMs: number,
   load: () => Promise<T>,
 ): Promise<T> {
+  const cacheGeneration = generation;
   const hit = entries.get(key) as CacheEntry<T> | undefined;
   if (hit && hit.expiresAt > Date.now()) {
     return hit.value;
@@ -28,7 +30,9 @@ export async function cached<T>(
 
   const promise = load()
     .then((value) => {
-      entries.set(key, { value, expiresAt: Date.now() + ttlMs });
+      if (generation === cacheGeneration) {
+        entries.set(key, { value, expiresAt: Date.now() + ttlMs });
+      }
       return value;
     })
     .finally(() => {
@@ -39,5 +43,7 @@ export async function cached<T>(
 }
 
 export function invalidateReadCache(): void {
+  generation += 1;
   entries.clear();
+  pending.clear();
 }

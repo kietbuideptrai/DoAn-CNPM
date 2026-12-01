@@ -5,6 +5,7 @@ export function buildArtifactListQuery(language: Language, query?: string): Arti
   const searchTerm = query?.trim();
   const searchCondition = searchTerm
     ? `AND (POSITION(LOWER($2) IN LOWER(artifacts.name)) > 0
+         OR POSITION(LOWER($2) IN LOWER(translations.title)) > 0
          OR EXISTS (SELECT 1 FROM artifact_translations AS english_translation
            WHERE english_translation.artifact_id = artifacts.id
              AND english_translation.language_code = 'en'

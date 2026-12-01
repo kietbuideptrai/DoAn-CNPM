@@ -161,6 +161,7 @@ export function AdminArtifactFormPage({ mode }: AdminArtifactFormPageProps) {
   const [linkMessage, setLinkMessage] = useState<string | null>(null);
   const currentArtifactId = useRef(id);
   const dirtyRef = useRef(isDirty);
+  const loadRequestId = useRef(0);
   const publicBase = resolvePublicBaseUrl(
     import.meta.env.VITE_PUBLIC_URL, window.location.origin,
   );
@@ -173,6 +174,7 @@ export function AdminArtifactFormPage({ mode }: AdminArtifactFormPageProps) {
 
   const loadArtifact = useCallback(async () => {
     if (mode !== "edit" || !id || !token) return;
+    const requestId = ++loadRequestId.current;
     setIsLoading(true);
     setHasLoadError(false);
     setError(null);
@@ -183,6 +185,9 @@ export function AdminArtifactFormPage({ mode }: AdminArtifactFormPageProps) {
         throw new Error("Máy chủ trả về hiện vật không khớp với mã yêu cầu.");
       }
       const parsed = parseAdminArtifact(response);
+      // Bỏ qua phản hồi cũ (StrictMode tải 2 lần) hoặc khi người dùng đã sửa
+      // form, tránh ghi đè nội dung đang nhập.
+      if (requestId !== loadRequestId.current || dirtyRef.current) return;
       setArtifact(parsed.artifact);
       setSavedSlug(parsed.artifact.slug);
       setIsPublished(parsed.isPublished);
@@ -191,10 +196,11 @@ export function AdminArtifactFormPage({ mode }: AdminArtifactFormPageProps) {
       setHasImageLoadError(false);
       setIsDirty(false);
     } catch (loadError) {
+      if (requestId !== loadRequestId.current) return;
       setHasLoadError(true);
       setError(errorMessage(loadError, "Không thể tải hiện vật. Vui lòng thử lại."));
     } finally {
-      setIsLoading(false);
+      if (requestId === loadRequestId.current) setIsLoading(false);
     }
   }, [id, mode, token]);
 
@@ -322,12 +328,14 @@ export function AdminArtifactFormPage({ mode }: AdminArtifactFormPageProps) {
   function centerPinInZone(): void {
     const zone = zones.find((item) => item.id === artifact.zone_id);
     if (!zone) return;
-    setArtifact((current) => ({
-      ...current,
+    setArtifact((current) => ({ ...current, ...zoneCenter(zone) }));
+    markMapChanged();
+  }
+  function zoneCenter(zone: MuseumZone): { map_x: number; map_y: number } {
+    return {
       map_x: Math.round((zone.x + zone.width / 2) * 10) / 10,
       map_y: Math.round((zone.y + zone.height / 2) * 10) / 10,
-    }));
-    markMapChanged();
+    };
   }
   function updateMapCoordinate(field: "map_x" | "map_y", value: string): void {
     const parsed = value.trim().length === 0 ? null : Number(value);
@@ -371,7 +379,19 @@ export function AdminArtifactFormPage({ mode }: AdminArtifactFormPageProps) {
       setError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
       return;
     }
-    if (!isValidMapPosition(artifact.zone_id, artifact.map_x, artifact.map_y)) {
+    // Khi chọn khu nhưng chưa đặt ghim, tự đặt ghim vào giữa khu thay vì báo lỗi.
+    let position = {
+      zone_id: artifact.zone_id, map_x: artifact.map_x, map_y: artifact.map_y,
+    };
+    if (position.zone_id &&
+        (position.map_x === null || position.map_y === null)) {
+      const zone = zones.find((item) => item.id === position.zone_id);
+      if (zone) {
+        position = { ...position, ...zoneCenter(zone) };
+        setArtifact((current) => ({ ...current, ...position }));
+      }
+    }
+    if (!isValidMapPosition(position.zone_id, position.map_x, position.map_y)) {
       setError("Hãy chọn khu và đặt ghim với tọa độ x trong 0–1000, y trong 0–600.");
       return;
     }
@@ -380,8 +400,8 @@ export function AdminArtifactFormPage({ mode }: AdminArtifactFormPageProps) {
     try {
       const artifactInput: AdminArtifactInput = {
         name, slug, category: artifact.category.trim(),
-        image_url: artifact.image_url.trim(), zone_id: artifact.zone_id,
-        map_x: artifact.map_x, map_y: artifact.map_y,
+        image_url: artifact.image_url.trim(), zone_id: position.zone_id,
+        map_x: position.map_x, map_y: position.map_y,
       };
       let savedArtifactId = currentArtifactId.current;
       if (savedArtifactId) {
@@ -535,9 +555,11 @@ export function AdminArtifactFormPage({ mode }: AdminArtifactFormPageProps) {
             Khu vực
             <select id="artifact-zone"
               onChange={(event) => {
-                setArtifact((current) => ({
-                  ...current, zone_id: event.currentTarget.value || null,
-                }));
+                const zoneId = event.currentTarget.value || null;
+                const zone = zones.find((item) => item.id === zoneId);
+                setArtifact((current) => zone
+                  ? { ...current, zone_id: zoneId, ...zoneCenter(zone) }
+                  : { ...current, zone_id: null, map_x: null, map_y: null });
                 markMapChanged();
               }}
               value={artifact.zone_id ?? ""}>
@@ -572,7 +594,7 @@ export function AdminArtifactFormPage({ mode }: AdminArtifactFormPageProps) {
                 <input id={`artifact-map-${axis}`}
                   max={axis === "x" ? MAP_WIDTH : MAP_HEIGHT} min={0}
                   onChange={(event) => updateMapCoordinate(`map_${axis}`, event.currentTarget.value)}
-                  step={1} type="number" value={artifact[`map_${axis}`] ?? ""} />
+                  step="any" type="number" value={artifact[`map_${axis}`] ?? ""} />
               </label>
             ))}
             <button className="button admin-cancel-button admin-map-center-button"

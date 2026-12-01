@@ -17,6 +17,13 @@ describe("buildArtifactListQuery", () => {
       assert.match(text, /WHERE artifacts\.is_published = TRUE/);
     });
 
+    it(`searches the displayed ${language} translation title`, () => {
+      const { text, values } = buildArtifactListQuery(language, "  hiện vật  ");
+
+      assert.deepEqual(values, [language, "hiện vật"]);
+      assert.match(text, /POSITION\(LOWER\(\$2\) IN LOWER\(translations\.title\)\)/);
+    });
+
     it(`searches English titles when displaying ${language}`, () => {
       const { text, values } = buildArtifactListQuery(language, "fighter");
 

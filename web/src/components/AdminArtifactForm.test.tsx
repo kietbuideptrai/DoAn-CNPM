@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   getAdminArtifact: vi.fn(),
   deleteAdminArtifact: vi.fn(),
   getMuseumZones: vi.fn(),
+  createAdminArtifact: vi.fn(),
   updateAdminArtifact: vi.fn(),
   saveAdminArtifactTranslation: vi.fn(),
 }));
@@ -26,7 +27,7 @@ vi.mock("../api/adminClient", async () => {
     getAdminArtifact: mocks.getAdminArtifact,
     deleteAdminArtifact: mocks.deleteAdminArtifact,
     getMuseumZones: mocks.getMuseumZones,
-    createAdminArtifact: vi.fn(),
+    createAdminArtifact: mocks.createAdminArtifact,
     updateAdminArtifact: mocks.updateAdminArtifact,
     saveAdminArtifactTranslation: mocks.saveAdminArtifactTranslation,
   };
@@ -48,6 +49,26 @@ function renderEditForm() {
     <MemoryRouter initialEntries={["/admin/artifacts/artifact-id/edit"]}>
       <AuthProvider>
         <Routes>
+          <Route
+            path="/admin/artifacts/:id/edit"
+            element={<AdminArtifactFormPage mode="edit" />}
+          />
+          <Route path="/admin" element={<AdminDestination />} />
+        </Routes>
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+}
+
+function renderCreateForm() {
+  return render(
+    <MemoryRouter initialEntries={["/admin/artifacts/new"]}>
+      <AuthProvider>
+        <Routes>
+          <Route
+            path="/admin/artifacts/new"
+            element={<AdminArtifactFormPage mode="create" />}
+          />
           <Route
             path="/admin/artifacts/:id/edit"
             element={<AdminArtifactFormPage mode="edit" />}
@@ -107,6 +128,7 @@ beforeEach(() => {
     },
   ]);
   mocks.deleteAdminArtifact.mockResolvedValue(undefined);
+  mocks.createAdminArtifact.mockResolvedValue({ id: "new-artifact-id" });
   mocks.updateAdminArtifact.mockResolvedValue(undefined);
   mocks.saveAdminArtifactTranslation.mockResolvedValue(undefined);
 });
@@ -198,6 +220,36 @@ describe("admin artifact deletion", () => {
     });
   });
 
+  it("auto-places the pin at the zone center for a new artifact", async () => {
+    renderCreateForm();
+    await screen.findByRole("heading", { name: "Thêm hiện vật" });
+    await screen.findByRole("option", { name: "Phòng Kháng chiến và Độc lập" });
+
+    fireEvent.change(screen.getByLabelText(/Tên hiện vật/), {
+      target: { value: "Hiện vật mới" },
+    });
+    fireEvent.change(screen.getByLabelText("Khu vực"), {
+      target: { value: "phong-1" },
+    });
+
+    expect((screen.getByLabelText("Tọa độ x") as HTMLInputElement).value)
+      .toBe("200");
+    expect((screen.getByLabelText("Tọa độ y") as HTMLInputElement).value)
+      .toBe("150");
+
+    fireEvent.click(screen.getByRole("button", { name: "Lưu hiện vật" }));
+
+    await vi.waitFor(() => {
+      expect(mocks.createAdminArtifact).toHaveBeenCalledWith(
+        expect.objectContaining({
+          zone_id: "phong-1", map_x: 200, map_y: 150,
+        }),
+        "admin-token",
+      );
+    });
+    expect(screen.queryByText(/Hãy chọn khu và đặt ghim/)).toBeNull();
+  });
+
   it("rejects coordinates outside the map before calling the API", async () => {
     renderEditForm();
     await screen.findByRole("heading", { name: "Chỉnh sửa hiện vật" });
@@ -261,5 +313,53 @@ describe("admin artifact deletion", () => {
     expect((screen.getByLabelText("Tọa độ y") as HTMLInputElement).value).toBe(
       "150",
     );
+  });
+
+  it("shows a successful image preview for a valid image URL", async () => {
+    renderCreateForm();
+    await screen.findByRole("heading", { name: "Thêm hiện vật" });
+
+    fireEvent.change(screen.getByLabelText("Đường dẫn ảnh (image_url)"), {
+      target: { value: "https://example.test/museum-image.jpg" },
+    });
+
+    expect(screen.getByText("Xem trước ảnh")).toBeTruthy();
+    const preview = screen.getByRole("img", {
+      name: "Xem trước ảnh hiện vật",
+    });
+    expect(preview.getAttribute("src")).toBe(
+      "https://example.test/museum-image.jpg",
+    );
+  });
+
+  it("shows the load error, then restores preview after the URL is corrected", async () => {
+    renderCreateForm();
+    await screen.findByRole("heading", { name: "Thêm hiện vật" });
+    const urlInput = screen.getByLabelText("Đường dẫn ảnh (image_url)");
+
+    fireEvent.change(urlInput, {
+      target: { value: "https://example.test/broken-image.jpg" },
+    });
+    fireEvent.error(screen.getByRole("img", {
+      name: "Xem trước ảnh hiện vật",
+    }));
+
+    expect(screen.getByRole("status").textContent).toContain(
+      "Không thể tải ảnh xem trước từ đường dẫn này.",
+    );
+
+    fireEvent.change(urlInput, {
+      target: { value: "https://example.test/corrected-image.jpg" },
+    });
+
+    const correctedPreview = screen.getByRole("img", {
+      name: "Xem trước ảnh hiện vật",
+    });
+    expect(correctedPreview.getAttribute("src")).toBe(
+      "https://example.test/corrected-image.jpg",
+    );
+    expect(
+      screen.queryByText("Không thể tải ảnh xem trước từ đường dẫn này."),
+    ).toBeNull();
   });
 });

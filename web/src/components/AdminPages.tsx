@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, Outlet, useLocation, useNavigate } from "react-router";
 import type { FormEvent } from "react";
 import { useAuth } from "../context/AuthContext";
@@ -142,6 +142,10 @@ export function AdminDashboard() {
     () => navigationSuccess(location.state),
   );
   const [requestVersion, setRequestVersion] = useState(0);
+  const loadRequestId = useRef(0);
+  // Tăng mỗi khi dữ liệu được sửa tại chỗ (bật/tắt hiện) để bỏ qua phản hồi
+  // danh sách được gửi trước thời điểm sửa (tránh ghi đè trạng thái mới).
+  const mutationVersion = useRef(0);
 
   const loadArtifacts = useCallback(async () => {
     if (!token) {
@@ -149,15 +153,23 @@ export function AdminDashboard() {
       setIsLoading(false);
       return;
     }
+    const requestId = ++loadRequestId.current;
+    const versionAtStart = mutationVersion.current;
     setIsLoading(true);
     setLoadError(null);
     try {
-      setArtifacts(await getAdminArtifacts(token));
+      const nextArtifacts = await getAdminArtifacts(token);
+      if (requestId !== loadRequestId.current ||
+          versionAtStart !== mutationVersion.current) return;
+      setArtifacts(nextArtifacts);
     } catch (loadError) {
+      if (requestId !== loadRequestId.current) return;
       setLoadError(errorMessage(loadError, "Không thể tải danh sách hiện vật."));
     } finally {
-      setIsLoading(false);
-      setIsRetrying(false);
+      if (requestId === loadRequestId.current) {
+        setIsLoading(false);
+        setIsRetrying(false);
+      }
     }
   }, [token]);
 
@@ -189,6 +201,7 @@ export function AdminDashboard() {
       current.map((item) => item.id === artifact.id
         ? { ...item, is_published: published } : item),
     );
+    mutationVersion.current += 1;
     patchRow(nextPublishedState);
 
     try {
