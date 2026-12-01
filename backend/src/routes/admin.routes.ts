@@ -28,6 +28,8 @@ import {
 } from "../services/admin-artifacts.validation";
 import { getAnalyticsSummary } from "../services/analytics.service";
 import { parseAnalyticsDays } from "../services/analytics.validation";
+import { parsePoiInput } from "../services/poi.validation";
+import { createPoi } from "../services/pois.service";
 import { invalidateReadCache } from "../services/read-cache";
 
 interface AdminAccountRow {
@@ -112,6 +114,13 @@ adminRouter.get(
     response.json(
       await getAnalyticsSummary(days, analyticsQuery),
     );
+  }),
+);
+
+adminRouter.post(
+  "/pois",
+  asyncHandler(async (request, response) => {
+    response.status(201).json(await createPoi(parsePoiInput(request.body), pool));
   }),
 );
 

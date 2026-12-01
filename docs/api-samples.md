@@ -91,6 +91,37 @@ và `mobile/src/api/client.ts` (app Expo, base URL đặt qua `EXPO_PUBLIC_API_U
 cùng dùng shape này; `shared/demoMuseumMap.ts` chỉ thay fetch khi bật demo mode
 (`VITE_DEMO_MODE=true` trên web, `EXPO_PUBLIC_DEMO_MODE=true` trên mobile).
 
+## POI theo bán kính (GPS)
+
+Tạo POI mới (cần admin token; `radius_meters` mặc định là `1000`):
+
+```bash
+curl -sS -X POST "$API_BASE_URL/api/admin/pois" \
+  -H "Authorization: Bearer <ADMIN_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Bảo tàng Chứng tích Chiến tranh","latitude":10.7843,"longitude":106.6745,"radius_meters":1000}'
+```
+
+Đếm POI quanh một tọa độ bất kỳ:
+
+```bash
+curl -sS "$API_BASE_URL/api/pois/nearby?lat=10.7843&lng=106.6745&radius_meters=1000"
+```
+
+Đếm POI quanh chính POI vừa tạo (dùng tọa độ + bán kính đã lưu của POI):
+
+```bash
+curl -sS "$API_BASE_URL/api/pois/$POI_ID/nearby"
+```
+
+Phản hồi có dạng
+`{ center, radius_meters, count, pois, excluded_id }`; `count` là số POI **khác**
+nằm trong bán kính (POI trung tâm bị loại khi gọi theo `poi_id`), mỗi POI trong
+`pois` kèm `distance_meters`. Khoảng cách được tính bằng Haversine với bán kính
+Trái Đất `6 371 000 m`, sau khi lọc sơ qua hình chữ nhật bao quanh. Bán kính
+tối đa `100 000 m`. Đây là tính năng GPS mới, tách biệt với sơ đồ bản đồ
+`1000 × 600` của dự án.
+
 ## Analytics
 
 Ghi một lượt xem công khai (lệnh ghi; path `/admin` bị từ chối):
