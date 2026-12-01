@@ -63,6 +63,7 @@ describe("Supabase demo setup guard", () => {
     assert.match(schema, /CREATE TABLE IF NOT EXISTS schema_migrations \(/u);
     assert.match(schema, /name\s+TEXT PRIMARY KEY/u);
     assert.match(schema, /checksum\s+TEXT NOT NULL/u);
+    assert.match(script, /file !== passwordDeadlineMigration/u);
   });
 
   it("redacts the connection string, password and project ref from command output", () => {

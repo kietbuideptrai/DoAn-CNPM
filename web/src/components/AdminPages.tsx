@@ -3,7 +3,7 @@ import { Link, Navigate, Outlet, useLocation, useNavigate } from "react-router";
 import type { FormEvent } from "react";
 import { useAuth } from "../context/AuthContext";
 import {
-  getAdminArtifacts, updateAdminArtifactPublished,
+  changeAdminPassword, getAdminArtifacts, updateAdminArtifactPublished,
 } from "../api/adminClient";
 import type { AdminArtifactListItem } from "../api/adminClient";
 import { FontSizePicker } from "./FontSizePicker";
@@ -28,10 +28,13 @@ function errorMessage(error: unknown, fallback: string): string {
 }
 
 export function ProtectedRoute() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, passwordChangeRequired } = useAuth();
   const location = useLocation();
   if (!isAuthenticated) {
     return <Navigate to="/admin/login" replace state={{ from: location }} />;
+  }
+  if (passwordChangeRequired && location.pathname !== "/admin/change-password") {
+    return <Navigate to="/admin/change-password" replace />;
   }
   return <Outlet />;
 }
@@ -58,8 +61,10 @@ export function AdminLoginPage() {
     setError(null);
     setIsSubmitting(true);
     try {
-      await login(email.trim(), password);
-      navigate(returnTo, { replace: true });
+      const passwordChangeRequired = await login(email.trim(), password);
+      navigate(passwordChangeRequired ? "/admin/change-password" : returnTo, {
+        replace: true,
+      });
     } catch (submitError) {
       setError(errorMessage(submitError, "Không thể đăng nhập. Vui lòng thử lại."));
     } finally {
@@ -126,6 +131,77 @@ export function AdminLayout() {
         <span>Di sản kể chuyện · Quản trị nội dung</span>
       </footer>
     </div>
+  );
+}
+
+export function AdminPasswordChangePage() {
+  const { token, completePasswordChange } = useAuth();
+  const navigate = useNavigate();
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    setError(null);
+    if (newPassword !== confirmPassword) {
+      setError("Mật khẩu xác nhận chưa khớp.");
+      return;
+    }
+    if (!token) {
+      setError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await changeAdminPassword(currentPassword, newPassword, token);
+      completePasswordChange();
+      navigate("/admin", {
+        replace: true,
+        state: { successMessage: "Đã đổi mật khẩu quản trị thành công." },
+      });
+    } catch (submitError) {
+      setError(errorMessage(submitError, "Không thể đổi mật khẩu. Vui lòng thử lại."));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <main className="admin-login-page">
+      <section className="admin-login-card" aria-labelledby="admin-password-title">
+        <p className="eyebrow">BẢO MẬT TÀI KHOẢN</p>
+        <h1 id="admin-password-title">Đổi mật khẩu quản trị</h1>
+        <p className="admin-login-description">
+          Mật khẩu ban đầu cần được đổi trong vòng 24 giờ kể từ khi tạo tài khoản.
+          Mật khẩu mới cần ít nhất 12 ký tự.
+        </p>
+        <form className="admin-login-form" onSubmit={handleSubmit}>
+          <label htmlFor="admin-current-password">Mật khẩu hiện tại</label>
+          <input autoComplete="current-password" id="admin-current-password"
+            onChange={(event) => setCurrentPassword(event.currentTarget.value)}
+            required type="password" value={currentPassword} />
+          <label htmlFor="admin-new-password">Mật khẩu mới</label>
+          <input autoComplete="new-password" id="admin-new-password"
+            minLength={12}
+            onChange={(event) => setNewPassword(event.currentTarget.value)}
+            required type="password" value={newPassword} />
+          <label htmlFor="admin-confirm-password">Xác nhận mật khẩu mới</label>
+          <input autoComplete="new-password" id="admin-confirm-password"
+            minLength={12}
+            onChange={(event) => setConfirmPassword(event.currentTarget.value)}
+            required type="password" value={confirmPassword} />
+          {error ? <p className="admin-login-error" role="alert">{error}</p> : null}
+          <button className="button button-primary admin-login-submit"
+            disabled={isSubmitting} type="submit">
+            {isSubmitting ? "Đang đổi mật khẩu..." : "Đổi mật khẩu"}
+          </button>
+        </form>
+      </section>
+    </main>
   );
 }
 

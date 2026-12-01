@@ -3,10 +3,23 @@ import jwt from "jsonwebtoken";
 import { HttpError } from "../middleware/errors";
 
 export const ADMIN_TOKEN_TTL_SECONDS = 8 * 60 * 60;
+export const ADMIN_PASSWORD_CHANGE_WINDOW_MS = 24 * 60 * 60 * 1000;
+export const ADMIN_PASSWORD_MIN_LENGTH = 12;
 
 export interface AdminTokenPayload {
   sub: string;
   email: string;
+}
+
+export function isAdminPasswordChangeRequired(
+  createdAt: Date | string,
+  passwordChangedAt: Date | string | null,
+  now = new Date(),
+): boolean {
+  if (passwordChangedAt !== null) return false;
+  const createdAtTime = new Date(createdAt).getTime();
+  return Number.isFinite(createdAtTime) &&
+    now.getTime() - createdAtTime >= ADMIN_PASSWORD_CHANGE_WINDOW_MS;
 }
 
 function getJwtSecret(): string {

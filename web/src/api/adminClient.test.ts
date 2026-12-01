@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  ADMIN_PASSWORD_CHANGE_REQUIRED_EVENT,
   ADMIN_UNAUTHORIZED_EVENT,
+  changeAdminPassword,
   createAdminArtifact,
   deleteAdminArtifact,
   getAdminAnalyticsSummary,
@@ -21,7 +23,10 @@ afterEach(() => {
 describe("admin API client", () => {
   it("posts the email and password to the PRD login endpoint", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ token: "admin-token" }), {
+      new Response(JSON.stringify({
+        token: "admin-token",
+        passwordChangeRequired: false,
+      }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       }),
@@ -30,6 +35,7 @@ describe("admin API client", () => {
 
     await expect(loginAdmin("admin@example.com", "secret")).resolves.toEqual({
       token: "admin-token",
+      passwordChangeRequired: false,
     });
 
     expect(fetchMock).toHaveBeenCalledWith(
@@ -37,6 +43,42 @@ describe("admin API client", () => {
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({ email: "admin@example.com", password: "secret" }),
+      }),
+    );
+  });
+
+  it("reports when login requires the initial password change", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({
+          token: "admin-token",
+          passwordChangeRequired: true,
+        }), { status: 200 }),
+      ),
+    );
+
+    await expect(loginAdmin("admin@example.com", "secret")).resolves.toEqual({
+      token: "admin-token",
+      passwordChangeRequired: true,
+    });
+  });
+
+  it("sends a password change through the authenticated admin API", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      changeAdminPassword("old-password", "new-password-123", "admin-token"),
+    ).resolves.toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/admin/auth/change-password",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({
+          currentPassword: "old-password",
+          newPassword: "new-password-123",
+        }),
       }),
     );
   });
@@ -80,6 +122,26 @@ describe("admin API client", () => {
 
     expect(dispatchEvent).toHaveBeenCalledWith(
       expect.objectContaining({ type: ADMIN_UNAUTHORIZED_EVENT }),
+    );
+  });
+
+  it("notifies the auth context when an admin password has expired", async () => {
+    const dispatchEvent = vi.fn();
+    vi.stubGlobal("window", { dispatchEvent });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({
+          message: "Vui lòng đổi mật khẩu.",
+          code: "PASSWORD_CHANGE_REQUIRED",
+        }), { status: 403 }),
+      ),
+    );
+
+    await expect(requestAdmin("/api/admin/artifacts", "admin-token"))
+      .rejects.toMatchObject({ status: 403 });
+    expect(dispatchEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ type: ADMIN_PASSWORD_CHANGE_REQUIRED_EVENT }),
     );
   });
 

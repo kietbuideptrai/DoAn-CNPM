@@ -1,7 +1,31 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { Request, Response } from "express";
-import { errorHandler } from "./errors";
+import { errorHandler, HttpError } from "./errors";
+
+it("includes an application code on a coded HTTP error", () => {
+  let payload: unknown;
+  const response = {
+    headersSent: false,
+    status() { return this; },
+    json(body: unknown) {
+      payload = body;
+      return this;
+    },
+  } as unknown as Response;
+
+  errorHandler(
+    new HttpError(403, "Vui lòng đổi mật khẩu.", "PASSWORD_CHANGE_REQUIRED"),
+    {} as Request,
+    response,
+    () => assert.fail("unexpected next call"),
+  );
+
+  assert.deepEqual(payload, {
+    message: "Vui lòng đổi mật khẩu.",
+    code: "PASSWORD_CHANGE_REQUIRED",
+  });
+});
 
 it("returns a generic 500 without logging internal error details", () => {
   const originalConsoleError = console.error;

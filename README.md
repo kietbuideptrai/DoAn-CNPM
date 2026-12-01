@@ -105,10 +105,14 @@ Admin@12345
 ```
 4. Các trang quản trị: `/admin` (tổng quan), `/admin/analytics` (thống kê),
    `/admin/artifacts/new` (tạo hiện vật), `/admin/artifacts/:id/edit` (sửa hiện
-   vật và bản dịch).
+   vật và bản dịch), `/admin/change-password` (đổi mật khẩu).
 5. Token được lưu trong `localStorage` với khóa `adminToken`. Bấm **Đăng xuất**
    để xóa token; khi token hết hạn hoặc bị từ chối (401), web tự xóa token và
    đưa về `/admin/login`.
+6. Admin phải đổi mật khẩu ban đầu trong vòng 24 giờ kể từ khi tài khoản được
+   tạo. Sau hạn, các trang quản trị khác bị khóa cho đến khi đổi mật khẩu.
+   Mật khẩu mới cần ít nhất 12 ký tự và phải khác mật khẩu hiện tại. Sau khi
+   đổi thành công, chính sách 24 giờ ban đầu được hoàn tất.
 
 Lưu ý: không dùng tài khoản demo cho production — tạo tài khoản riêng với mật
 khẩu đủ mạnh và đặt trong secret store của môi trường triển khai.

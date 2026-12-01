@@ -7,6 +7,7 @@ import { FontSizeProvider } from "../context/FontSizeContext";
 
 const mocks = vi.hoisted(() => ({
   loginAdmin: vi.fn(),
+  changeAdminPassword: vi.fn(),
   getAdminArtifacts: vi.fn(),
   updateAdminArtifactPublished: vi.fn(),
 }));
@@ -18,6 +19,7 @@ vi.mock("../api/adminClient", async () => {
   return {
     ...actual,
     loginAdmin: mocks.loginAdmin,
+    changeAdminPassword: mocks.changeAdminPassword,
     getAdminArtifacts: mocks.getAdminArtifacts,
     updateAdminArtifactPublished: mocks.updateAdminArtifactPublished,
   };
@@ -38,7 +40,11 @@ function renderApp(initialEntry: string) {
 beforeEach(() => {
   window.localStorage.clear();
   vi.clearAllMocks();
-  mocks.loginAdmin.mockResolvedValue({ token: "admin-token" });
+  mocks.loginAdmin.mockResolvedValue({
+    token: "admin-token",
+    passwordChangeRequired: false,
+  });
+  mocks.changeAdminPassword.mockResolvedValue(undefined);
   mocks.getAdminArtifacts.mockResolvedValue([
     {
       id: "artifact-id",
@@ -93,6 +99,43 @@ describe("admin pages", () => {
     expect(mocks.loginAdmin).toHaveBeenCalledWith(
       "admin@disan.local",
       "Admin@12345",
+    );
+  });
+
+  it("requires an expired admin to change the password before opening the dashboard", async () => {
+    mocks.loginAdmin.mockResolvedValue({
+      token: "admin-token",
+      passwordChangeRequired: true,
+    });
+    renderApp("/admin/login");
+
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "admin@disan.local" },
+    });
+    fireEvent.change(screen.getByLabelText("Mật khẩu"), {
+      target: { value: "Admin@12345" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
+
+    expect(await screen.findByRole("heading", {
+      name: "Đổi mật khẩu quản trị",
+    })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Mật khẩu hiện tại"), {
+      target: { value: "Admin@12345" },
+    });
+    fireEvent.change(screen.getByLabelText("Mật khẩu mới"), {
+      target: { value: "new-password-123" },
+    });
+    fireEvent.change(screen.getByLabelText("Xác nhận mật khẩu mới"), {
+      target: { value: "new-password-123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Đổi mật khẩu" }));
+
+    expect(await screen.findByRole("heading", { name: "Quản lý nội dung" })).toBeTruthy();
+    expect(mocks.changeAdminPassword).toHaveBeenCalledWith(
+      "Admin@12345",
+      "new-password-123",
+      "admin-token",
     );
   });
 

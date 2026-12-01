@@ -1,6 +1,7 @@
 import { API_BASE_URL, ApiRequestError } from "./client";
 
 export const ADMIN_UNAUTHORIZED_EVENT = "admin:unauthorized";
+export const ADMIN_PASSWORD_CHANGE_REQUIRED_EVENT = "admin:password-change-required";
 export const ADMIN_ARTIFACTS_PATH = "/api/admin/artifacts";
 export const ADMIN_LANGUAGES = ["vi", "en", "zh", "ja", "ko"] as const;
 export const ANALYTICS_DAYS = [7, 30] as const;
@@ -10,7 +11,10 @@ export const ADMIN_ANALYTICS_SUMMARY_PATH = "/api/admin/analytics/summary";
 type Lang = (typeof ADMIN_LANGUAGES)[number];
 type Obj = Record<string, unknown>;
 
-interface AdminLoginResponse { token: string }
+interface AdminLoginResponse {
+  token: string;
+  passwordChangeRequired: boolean;
+}
 export interface AdminArtifactTranslation {
   language_code: Lang;
   title: string;
@@ -209,10 +213,25 @@ export async function loginAdmin(
     fail("Phản hồi đăng nhập không hợp lệ.", response.status);
   }
   if (!isObj(body) || typeof body.token !== "string" ||
-      body.token.trim().length === 0) {
-    fail("Phản hồi đăng nhập không có token hợp lệ.", response.status);
+      body.token.trim().length === 0 ||
+      typeof body.passwordChangeRequired !== "boolean") {
+    fail("Phản hồi đăng nhập không hợp lệ.", response.status);
   }
-  return { token: body.token as string };
+  return {
+    token: body.token as string,
+    passwordChangeRequired: body.passwordChangeRequired,
+  };
+}
+
+export function changeAdminPassword(
+  currentPassword: string,
+  newPassword: string,
+  token: string,
+): Promise<void> {
+  return send("/api/admin/auth/change-password", token, "POST", {
+    currentPassword,
+    newPassword,
+  });
 }
 
 export async function requestAdmin<T>(
@@ -230,6 +249,16 @@ export async function requestAdmin<T>(
   }
   if (response.status === 401) {
     window.dispatchEvent(new Event(ADMIN_UNAUTHORIZED_EVENT));
+  }
+  if (response.status === 403) {
+    try {
+      const body: unknown = await response.clone().json();
+      if (isObj(body) && body.code === "PASSWORD_CHANGE_REQUIRED") {
+        window.dispatchEvent(new Event(ADMIN_PASSWORD_CHANGE_REQUIRED_EVENT));
+      }
+    } catch {
+      // The regular error path below reports an unreadable API response.
+    }
   }
   if (!response.ok) fail(await readErrorMessage(response), response.status);
   if (response.status === 204) return undefined as T;

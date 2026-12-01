@@ -18,6 +18,7 @@ Tài liệu mô tả **luồng hoạt động của khu vực quản trị web**
 Ghi chú:
 - **JWT** lưu trong `localStorage` (khóa `adminToken`) qua `AuthContext`; mọi request admin dùng header `Authorization: Bearer ...`.
 - Khi API trả **401**, client phát sự kiện `admin:unauthorized` → `AuthContext` gọi `logout()` (xóa token, chuyển về `/admin/login`).
+- Admin phải đổi mật khẩu ban đầu trong vòng **24 giờ từ lúc tạo tài khoản**. Sau hạn, backend chặn API admin và chỉ cho phép đổi mật khẩu; mật khẩu mới tối thiểu 12 ký tự và khác mật khẩu hiện tại.
 - Các cảnh báo `window.confirm` xuất hiện khi: **ẩn/hiện hiện vật**, **rời trang có `isDirty`** (đổi tab/nội bộ, nút Back), **đăng xuất khi còn thay đổi**, **xóa hiện vật**.
 
 ---
@@ -65,10 +66,23 @@ flowchart TD
     D --> E{Kết quả?}:::decision
     E -->|Lỗi mạng / server trả lỗi| F["Hiển thị lỗi (role=alert)<br/>giữ form"]:::error
     F --> C
-    E -->|OK, nhận token| G["Lưu token vào localStorage<br/>(adminToken), setAuth token"]:::action
-    G --> H["navigate(returnTo, replace)"]:::success
+    E -->|OK, nhận token| G["Lưu token vào localStorage<br/>(adminToken), đọc passwordChangeRequired"]:::action
+    G --> P{Đã quá hạn 24 giờ?}:::decision
+    P -->|Có| Q["Chuyển /admin/change-password"]:::action
+    Q --> R["Đổi mật khẩu hiện tại<br/>mật khẩu mới tối thiểu 12 ký tự"]:::action
+    R --> S{Đổi thành công?}:::decision
+    S -->|Không| F
+    S -->|Có| H["navigate(returnTo, replace)"]:::success
+    P -->|Không| H
     H --> K([Vào khu quản trị]):::startEnd
 ```
+
+## 2.1) Đổi mật khẩu bắt buộc (`/admin/change-password`)
+
+- Hạn được tính từ `admin_users.created_at`; lần đổi đầu tiên ghi `password_changed_at`.
+- Khi đăng nhập sau hạn, hoặc khi một API admin nhận token đã hết hạn chính sách, web chuyển tới trang đổi mật khẩu.
+- Backend xác thực token và mật khẩu hiện tại, áp dụng giới hạn tối thiểu 12 ký tự, rồi cập nhật hash và thời điểm đổi.
+- Trước lần đổi này, API quản trị nội dung, bản đồ và thống kê đều bị từ chối. Đăng nhập ban đầu không bắt đổi ngay.
 
 ---
 
@@ -282,10 +296,10 @@ flowchart LR
 
 | Chủ đề | Hành vi hiện tại |
 | --- | --- |
-| Route | `App.tsx`: `/admin/login` ngoài; `/admin` bọc `ProtectedRoute` → `AdminLayout` với các con `index`, `analytics`, `artifacts/new`, `artifacts/:id/edit`, `*` → `NotFoundPage`. |
+| Route | `App.tsx`: `/admin/login` ngoài; `/admin` bọc `ProtectedRoute` → `AdminLayout` với các con `index`, `change-password`, `analytics`, `artifacts/new`, `artifacts/:id/edit`, `*` → `NotFoundPage`. |
 | Quyền | Chỉ web admin; mobile không có luồng admin trong phạm vi tài liệu này. |
 | Dữ liệu map | Form load `GET /api/museum/zones` (qua `getMuseumZones`), lọc `kind === "gallery"` để chọn khu; ghim dùng `map_x/map_y` trong hệ 0–1000 × 0–600. |
 | Bản dịch | Lưu qua `PUT .../translations/:language` cho các ngôn ngữ có nội dung (theo `hasTranslationContent`). |
-| Phiên | Token trong `localStorage`; 401 → `ADMIN_UNAUTHORIZED_EVENT` → logout tự động. |
+| Phiên | Token trong `localStorage`; 401 → `ADMIN_UNAUTHORIZED_EVENT` → logout tự động. Quá hạn đổi mật khẩu → `PASSWORD_CHANGE_REQUIRED` → chỉ mở route đổi mật khẩu. |
 
 Nếu bạn muốn, mình có thể **gộp thêm một “activity diagram” dạng swimlane (Admin / API / DB)** vào cùng file này để dễ đưa vào slide bảo vệ.

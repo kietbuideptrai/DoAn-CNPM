@@ -12,7 +12,8 @@ import type { ArtifactDetail, ArtifactListItem, Language } from "../../shared/ty
 import { LanguagePicker } from "./components/LanguagePicker";
 import { FontSizePicker } from "./components/FontSizePicker";
 import {
-  AdminDashboard, AdminLayout, AdminLoginPage, ProtectedRoute,
+  AdminDashboard, AdminLayout, AdminLoginPage, AdminPasswordChangePage,
+  ProtectedRoute,
 } from "./components/AdminPages";
 import { AdminArtifactFormPage } from "./components/AdminArtifactForm";
 import { AdminAnalyticsPage } from "./components/AdminAnalyticsPage";
@@ -486,6 +487,7 @@ export default function App() {
       <Route path="/admin" element={<ProtectedRoute />}>
         <Route element={<AdminLayout />}>
           <Route index element={<AdminDashboard />} />
+          <Route path="change-password" element={<AdminPasswordChangePage />} />
           <Route path="analytics" element={<AdminAnalyticsPage />} />
           <Route path="artifacts/new" element={<AdminArtifactFormPage mode="create" />} />
           <Route path="artifacts/:id/edit" element={<AdminArtifactFormPage mode="edit" />} />

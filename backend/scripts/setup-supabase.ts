@@ -50,6 +50,7 @@ const parsedUrl = new URL(databaseUrl);
 const migrationFiles = readdirSync(dbDirectory)
   .filter((file) => file.startsWith("migrate-") && file.endsWith(".sql"))
   .sort();
+const passwordDeadlineMigration = "migrate-2026-12-01-admin-password-deadline.sql";
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -183,11 +184,14 @@ async function baselineLegacyMigrations(): Promise<void> {
     return;
   }
 
-  for (const file of migrationFiles) {
+  const legacyFiles = migrationFiles.filter(
+    (file) => file !== passwordDeadlineMigration,
+  );
+  for (const file of legacyFiles) {
     await recordMigration(file, checksum(readSqlFile(file)));
   }
   console.log(
-    `Đã ghi nhận ${migrationFiles.length} migration cũ cho database hiện có.`,
+    `Đã ghi nhận ${legacyFiles.length} migration cũ cho database hiện có.`,
   );
 }
 

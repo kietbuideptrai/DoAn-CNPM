@@ -4,7 +4,9 @@ import jwt from "jsonwebtoken";
 import { HttpError } from "../middleware/errors";
 import {
   ADMIN_TOKEN_TTL_SECONDS,
+  ADMIN_PASSWORD_CHANGE_WINDOW_MS,
   hashAdminPassword,
+  isAdminPasswordChangeRequired,
   signAdminToken,
   verifyAdminPassword,
   verifyAdminToken,
@@ -26,6 +28,21 @@ describe("admin password hashing", () => {
     assert.notEqual(hash, "Admin@12345");
     assert.equal(verifyAdminPassword("Admin@12345", hash), true);
     assert.equal(verifyAdminPassword("wrong-password", hash), false);
+  });
+});
+
+describe("admin password change deadline", () => {
+  const now = new Date("2026-12-01T12:00:00.000Z");
+  const createdAt = new Date(now.getTime() - ADMIN_PASSWORD_CHANGE_WINDOW_MS);
+
+  it("requires a change at the 24-hour deadline until the first change is recorded", () => {
+    assert.equal(isAdminPasswordChangeRequired(createdAt, null, now), true);
+    assert.equal(isAdminPasswordChangeRequired(
+      new Date(createdAt.getTime() + 1),
+      null,
+      now,
+    ), false);
+    assert.equal(isAdminPasswordChangeRequired(createdAt, now, now), false);
   });
 });
 

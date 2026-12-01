@@ -4,6 +4,7 @@ export class HttpError extends Error {
   constructor(
     public readonly statusCode: number,
     message: string,
+    public readonly code?: string,
   ) {
     super(message);
     this.name = "HttpError";
@@ -33,7 +34,10 @@ export const errorHandler: ErrorRequestHandler = (
   }
 
   if (error instanceof HttpError) {
-    response.status(error.statusCode).json({ message: error.message });
+    response.status(error.statusCode).json({
+      message: error.message,
+      ...(error.code && { code: error.code }),
+    });
     return;
   }
 
