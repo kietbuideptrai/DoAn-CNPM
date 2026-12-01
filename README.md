@@ -38,7 +38,7 @@ Token admin có hạn 8 giờ; web tự điều hướng về `/admin/login` khi
 cd web
 npm install
 cp .env.example .env.local
-# VITE_DEMO_MODE=false; VITE_API_URL trỏ backend
+# VITE_DEMO_MODE=false; VITE_API_URL để trống khi chạy dev (Vite proxy /api)
 npm run dev
 ```
 
@@ -177,8 +177,8 @@ dung và xác nhận quyền sử dụng ảnh theo `backend/src/db/CONTENT-REVI
 | --- | --- |
 | `database: unavailable` | Kiểm tra `DATABASE_URL` pooler/TLS trong `backend/.env` và project Supabase đã duyệt; nếu dùng fallback thì `podman start studyhub-postgres`. |
 | PostgreSQL báo `self-signed certificate in certificate chain` | Node.js không tin cậy chuỗi chứng chỉ TLS đang nhận được. Xác minh endpoint/certificate với Supabase hoặc quản trị mạng và cấu hình CA tin cậy đúng cách; không tắt xác minh TLS để né lỗi. |
-| Web báo lỗi tải dữ liệu | Kiểm tra `VITE_DEMO_MODE=false` và backend đang chạy ở `VITE_API_URL`. |
+| Web báo lỗi tải dữ liệu | Kiểm tra `VITE_DEMO_MODE=false`. Khi chạy dev, để `VITE_API_URL` trống để Vite proxy `/api` sang `http://localhost:3000`; nếu backend ở máy khác, đặt `VITE_DEV_PROXY_TARGET`. Khởi động lại `npm run dev` sau khi đổi `.env.local`. |
 | `/admin/login` trả 401 | Đối chiếu `ADMIN_EMAIL`/`ADMIN_PASSWORD` từ secret store; chạy lại `npm run seed:admin` nếu chưa có tài khoản. |
-| Điện thoại không mở được web local | Dùng IP LAN thay cho `localhost` khi mở web dev server từ điện thoại, mở firewall cho cổng tương ứng. |
+| Điện thoại không mở được web local | Dùng IP LAN thay cho `localhost` khi mở web dev server từ điện thoại, mở firewall cho cổng tương ứng. Nếu web mở được nhưng danh sách hiện vật báo "Không thể kết nối máy chủ", xem mục **Mở web từ máy khác trong LAN** trong `web/README.md`. |
 | Điện thoại không mở được Expo / bản đồ mobile trống | Đảm bảo điện thoại và máy tính cùng Wi-Fi; mở firewall cho cổng 8081; dùng IP LAN (ví dụ `192.168.1.61`) thay cho `localhost` trong QR và `EXPO_PUBLIC_API_URL`; kiểm tra `EXPO_PUBLIC_DEMO_MODE` khi không có backend. |
 | Không nghe tiếng | Kiểm tra âm lượng và gói voice của hệ điều hành; thử Chrome/Edge. |

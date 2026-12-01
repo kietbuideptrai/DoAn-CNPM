@@ -109,7 +109,7 @@ slug hiện hành trong `src/db/seed-map.sql` trước khi dùng.
 | `SUPABASE_PROJECT_REF` | Bắt buộc cho `setup:supabase` và analytics `--force`; dùng để đối chiếu host/user của project non-production. |
 | `CONFIRM_RESET` | Chỉ nhận `supabase-non-production` khi chủ động chạy setup với `--reset`. |
 | `PORT` | Cổng API, mặc định `3000`. |
-| `CORS_ORIGINS` | Danh sách origin web được phép, cách nhau bằng dấu phẩy. |
+| `CORS_ORIGINS` | Danh sách origin web được phép, cách nhau bằng dấu phẩy. Ở chế độ dev (`NODE_ENV` khác `production`), origin thuộc dải IP nội bộ (LAN) được chấp nhận tự động. |
 | `NODE_ENV` | `development` hoặc `production`. |
 | `ADMIN_JWT_SECRET` | Secret ký token admin; bắt buộc khi triển khai. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Chỉ dùng cho `npm run seed:admin`; lấy từ secret store. |
