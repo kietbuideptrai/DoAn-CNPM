@@ -18,6 +18,7 @@ import { useArtifact } from "@/hooks/useArtifact";
 import { useSpeech } from "@/hooks/useSpeech";
 import { createSharedStyles, useTheme } from "@/theme";
 import { getLanguageLabel, isLanguage, languages } from "@/utils/languages";
+import { useQrSession } from "@/context/QrSessionContext";
 
 type FallbackChoice = "accepted" | "dismissed";
 
@@ -32,6 +33,7 @@ export default function ArtifactDetailScreen() {
   const sharedStyles = createSharedStyles(colors);
   const styles = createStyles(colors);
   const { favoriteSlugs, recordViewed, toggleFavorite } = useLocalData();
+  const { isReady: isQrSessionReady, isLocked: isQrSessionLocked } = useQrSession();
   const fallbackKey = `${slug ?? ""}\u0000${language}`;
   const [fallbackChoice, setFallbackChoice] = useState<{
     key: string;
@@ -53,6 +55,12 @@ export default function ArtifactDetailScreen() {
   const stopSpeech = speech.stop;
 
   // Deep link QR có thể kèm ?lang=xx; áp một lần theo tham số, không đè lựa chọn sau đó của khách.
+  useEffect(() => {
+    if (isQrSessionReady && isQrSessionLocked) {
+      router.replace("/scan");
+    }
+  }, [isQrSessionLocked, isQrSessionReady]);
+
   useEffect(() => {
     const lang = Array.isArray(requestedLang) ? requestedLang[0] : requestedLang;
     if (lang && isLanguage(lang)) {

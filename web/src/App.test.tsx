@@ -200,6 +200,33 @@ describe("artifact detail page", () => {
     expect(screen.queryByRole("note")).toBeNull();
   });
 
+  it("preserves the Expo Go router prefix in tunnel QR links", async () => {
+    vi.stubEnv(
+      "VITE_QR_APP_BASE",
+      "exps://expo-tunnel.example/--",
+    );
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify(apiSamples.artifactDetail), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      ),
+    );
+
+    renderApp("/artifacts/tank-001?lang=en");
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Hiện QR để quét" }),
+    );
+
+    expect(
+      screen.getByRole("link", {
+        name: "exps://expo-tunnel.example/--/artifacts/tank-001?lang=en",
+      }),
+    ).toBeTruthy();
+  });
+
   it("loads English only after confirmation without changing the selected language or auto-playing TTS", async () => {
     const fetchMock = vi.fn((input: RequestInfo | URL) => {
       const requestUrl = new URL(String(input), "http://localhost");

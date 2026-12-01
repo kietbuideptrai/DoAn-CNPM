@@ -31,7 +31,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "tsx --test src/api/client.test.ts",
+    "test": "tsx --test src/api/client.test.ts src/utils/qrSession.test.ts",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint"
   },

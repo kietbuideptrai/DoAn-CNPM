@@ -15,6 +15,7 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import type { Language } from "../../../shared/types";
 import { LanguageProvider, useLanguage } from "@/context/LanguageContext";
 import { LocalDataProvider, useLocalData } from "@/context/LocalDataContext";
+import { QrSessionProvider, useQrSession } from "@/context/QrSessionContext";
 import { createSharedStyles, ThemeProvider, useTheme } from "@/theme";
 import { isDemoMode } from "@/api/client";
 import { useTranslation } from "@/utils/i18n";
@@ -24,6 +25,7 @@ function AppNavigator() {
   const { isLoading, language, setLanguage } = useLanguage();
   const { t } = useTranslation();
   const { isLoading: isLocalDataLoading } = useLocalData();
+  const { isReady: isQrSessionReady, isLocked: isQrSessionLocked } = useQrSession();
   const { colors, isLoading: isThemeLoading, mode } = useTheme();
   const sharedStyles = createSharedStyles(colors);
   const navigatorStyles = createNavigatorStyles(colors);
@@ -84,7 +86,22 @@ function AppNavigator() {
   // Luôn mount Stack để expo-router nhận deep link ngay khi mở app;
   // màn tải/chọn ngôn ngữ/chào mừng chỉ là lớp phủ bên trên.
   let overlay: ReactNode = null;
-  if (isLoading || isLocalDataLoading || isThemeLoading) {
+  if (isQrSessionReady && isQrSessionLocked) {
+    overlay = (
+      <SafeAreaView style={startupStyles.screen}>
+        <StatusBar style={mode === "dark" ? "light" : "dark"} />
+        <View style={startupStyles.lockedContent}>
+          <Text accessibilityRole="header" style={startupStyles.lockedTitle}>
+            Phiên xem hiện vật đã kết thúc
+          </Text>
+          <Text accessibilityRole="text" style={startupStyles.lockedMessage}>
+            Để xem lại, hãy mở camera điện thoại và quét lại mã QR trên trang
+            web.
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  } else if (isLoading || isLocalDataLoading || isThemeLoading) {
     overlay = (
       <View
         style={[
@@ -266,6 +283,9 @@ function createStartupStyles(colors: ReturnType<typeof useTheme>["colors"]) {
   pressed: { opacity: 0.75 },
   welcomeContent: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
   welcomeText: { color: colors.ink, fontSize: 28, fontWeight: "800", lineHeight: 40, textAlign: "center" },
+  lockedContent: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
+  lockedTitle: { marginBottom: 12, color: colors.ink, fontSize: 24, fontWeight: "800", textAlign: "center" },
+  lockedMessage: { color: colors.muted, fontSize: 16, lineHeight: 24, textAlign: "center" },
 });
 }
 
@@ -274,9 +294,11 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <LanguageProvider>
         <LocalDataProvider>
-          <ThemeProvider>
-            <AppNavigator />
-          </ThemeProvider>
+          <QrSessionProvider>
+            <ThemeProvider>
+              <AppNavigator />
+            </ThemeProvider>
+          </QrSessionProvider>
         </LocalDataProvider>
       </LanguageProvider>
     </SafeAreaProvider>

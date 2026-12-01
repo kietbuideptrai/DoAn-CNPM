@@ -111,6 +111,7 @@ Mỗi chức năng có mã định danh để dễ phân công, theo dõi tiến
 | Demo Expo Go | `exp://<IP-LAN>:8081/--/artifacts/<slug>?lang=<language>` | Expo Go cùng Wi-Fi với dev server; mở project và điều hướng thẳng tới trang chi tiết |
 
 - Trang chi tiết đọc tham số `?lang=` từ deep link và áp dụng một lần; các lựa chọn ngôn ngữ sau đó của khách được giữ nguyên.
+- Phiên mở từ QR có thời hạn 1 phút tính từ lần quét thành công. Hết hạn, toàn bộ nội dung trong Expo Go bị khóa; khách phải quét lại QR trên trang web bằng camera điện thoại để mở hiện vật lần nữa. Thời điểm hết hạn được giữ trên thiết bị và kiểm tra lại khi app hoạt động trở lại. iOS/Android không cho app tự kết thúc tiến trình Expo Go.
 - Không dùng URL localhost, URL LAN hoặc scheme riêng trong QR in tại hiện vật cho khách (chỉ dùng trong demo nội bộ).
 - Tab Quét QR trong app chấp nhận QR chứa URL web (`http(s)://…/artifacts/<slug>`), scheme app (`artifact-guide://`), Expo Go (`exp://…/--/artifacts/<slug>`) hoặc slug trần; tham số `?lang=` được áp dụng như deep link. QR sai định dạng/không tồn tại hiển thị thông báo dễ hiểu.
 - **Quét liên tiếp:** trang thuyết minh có nút **“Quét mã QR hiện vật khác”** đưa khách về tab Quét QR; camera tự đặt lại khi tab được focus để quét mã tiếp theo, không cần thao tác thủ công.

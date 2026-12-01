@@ -14,12 +14,14 @@ import { EmptyState } from "@/components/EmptyState";
 import { createSharedStyles, useTheme } from "@/theme";
 import { parseArtifactQr } from "@/utils/qr";
 import { useTranslation } from "@/utils/i18n";
+import { useQrSession } from "@/context/QrSessionContext";
 
 export default function ScanScreen() {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const styles = createStyles(colors);
   const sharedStyles = createSharedStyles(colors);
+  const { beginSession, error: sessionError } = useQrSession();
   const [permission, requestPermission] = useCameraPermissions();
   const [isScreenFocused, setIsScreenFocused] = useState(false);
   const [isRequestingPermission, setIsRequestingPermission] = useState(false);
@@ -61,7 +63,7 @@ export default function ScanScreen() {
     }
   }
 
-  function handleBarcodeScanned(data: string) {
+  async function handleBarcodeScanned(data: string) {
     if (didHandleScan.current) {
       return;
     }
@@ -75,10 +77,16 @@ export default function ScanScreen() {
       return;
     }
 
-    router.push({
-      pathname: "/artifacts/[slug]",
-      params: { slug: parsed.slug, ...(parsed.lang ? { lang: parsed.lang } : {}) },
-    });
+    try {
+      await beginSession();
+      router.push({
+        pathname: "/artifacts/[slug]",
+        params: { slug: parsed.slug, ...(parsed.lang ? { lang: parsed.lang } : {}) },
+      });
+    } catch {
+      didHandleScan.current = false;
+      setIsScanned(false);
+    }
   }
 
   function handleScanAgain() {
@@ -179,6 +187,15 @@ export default function ScanScreen() {
       ) : (
         <Text style={styles.cameraHint}>{t("validQrHint")}</Text>
       )}
+      {sessionError ? (
+        <Text style={styles.errorText} accessibilityRole="alert">
+          {sessionError}
+        </Text>
+      ) : null}
+      <Text style={styles.sessionHint}>
+        Phiên xem kéo dài 1 phút. Khi hết hạn, hãy quét lại QR trên web bằng
+        camera điện thoại để mở nội dung.
+      </Text>
     </SafeAreaView>
   );
 }
@@ -196,6 +213,7 @@ return StyleSheet.create({
   scanCornerBottomLeft: { position: "absolute", bottom: 0, left: 0, width: 42, height: 42, borderBottomWidth: 4, borderLeftWidth: 4, borderColor: colors.paper, borderBottomLeftRadius: 13 },
   scanCornerBottomRight: { position: "absolute", right: 0, bottom: 0, width: 42, height: 42, borderRightWidth: 4, borderBottomWidth: 4, borderColor: colors.paper, borderBottomRightRadius: 13 },
   cameraHint: { marginTop: 18, color: colors.muted, fontSize: 14, textAlign: "center" },
+  sessionHint: { marginTop: 10, color: colors.muted, fontSize: 12, textAlign: "center" },
   errorCard: { marginTop: 18, padding: 16, borderRadius: 12, backgroundColor: colors.errorBackground },
   errorText: { color: colors.error, fontSize: 14, lineHeight: 21, textAlign: "center" },
   primaryButton: { minHeight: 48, marginTop: 20, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: colors.primary },

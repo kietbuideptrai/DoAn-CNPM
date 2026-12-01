@@ -9,7 +9,7 @@ export interface ParsedArtifactQr {
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
 
 // Chấp nhận QR web (https://…/artifacts/<slug>), scheme app
-// (artifact-guide://artifacts/<slug>), Expo Go (exp://…/--/artifacts/<slug>)
+// (artifact-guide://artifacts/<slug>), Expo Go (exp[s]://…/--/artifacts/<slug>)
 // và slug trần.
 export function parseArtifactQr(qrValue: string): ParsedArtifactQr | null {
   const value = qrValue.trim();
@@ -37,7 +37,7 @@ export function parseArtifactQr(qrValue: string): ParsedArtifactQr | null {
       if (url.hostname === "artifacts" && segments.length === 1) {
         slug = segments[0];
       }
-    } else if (url.protocol === "exp:") {
+    } else if (url.protocol === "exp:" || url.protocol === "exps:") {
       const artifactIndex = segments.indexOf("artifacts");
       if (artifactIndex >= 0 && artifactIndex === segments.length - 2) {
         slug = segments[artifactIndex + 1];

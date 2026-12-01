@@ -14,6 +14,11 @@ npm start
 
 Quét QR của Expo bằng **Expo Go** trên điện thoại.
 
+Mỗi QR hiện vật mở một phiên 1 phút kể từ lần quét thành công. Khi hết hạn,
+nội dung trong Expo Go bị khóa; muốn xem lại, hãy quét lại QR trên trang web
+bằng camera điện thoại. iOS/Android không cho ứng dụng tự đóng tiến trình
+Expo Go. Nếu app chạy nền, thời gian vẫn tiếp tục và nội dung bị khóa khi hết hạn.
+
 ## Biến môi trường
 
 | Biến | Mô tả |
