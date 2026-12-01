@@ -12,6 +12,7 @@ import type {
 } from "../api/adminClient";
 import { useAuth } from "../context/AuthContext";
 import { getLanguageLabel } from "../utils/language";
+import { resolvePublicBaseUrl } from "../utils/publicUrl";
 
 type TranslationLanguage = (typeof ADMIN_LANGUAGES)[number];
 type TranslationFields = { title: string; summary: string; content: string };
@@ -160,8 +161,10 @@ export function AdminArtifactFormPage({ mode }: AdminArtifactFormPageProps) {
   const [linkMessage, setLinkMessage] = useState<string | null>(null);
   const currentArtifactId = useRef(id);
   const dirtyRef = useRef(isDirty);
-  const configuredPublicUrl = import.meta.env.VITE_PUBLIC_URL?.trim();
-  const publicBaseUrl = (configuredPublicUrl || window.location.origin).replace(/\/+$/u, "");
+  const publicBase = resolvePublicBaseUrl(
+    import.meta.env.VITE_PUBLIC_URL, window.location.origin,
+  );
+  const publicBaseUrl = publicBase.origin;
   const publicArtifactUrl = artifact.slug.trim()
     ? `${publicBaseUrl}/artifacts/${encodeURIComponent(artifact.slug.trim())}` : "";
 
@@ -631,6 +634,19 @@ export function AdminArtifactFormPage({ mode }: AdminArtifactFormPageProps) {
                 </>
               ) : null}
             </div>
+            {publicBase.source === "lan" ? (
+              <p className="admin-field-hint" role="note">
+                Mã QR đang dùng địa chỉ IP LAN, chỉ mở được khi điện thoại cùng
+                Wi-Fi với máy chạy web. Để in hoặc phát cho khách, đặt
+                VITE_PUBLIC_URL thành domain HTTPS công khai.
+              </p>
+            ) : publicBase.source === "current" ? (
+              <p className="admin-field-hint" role="note">
+                Mã QR đang trỏ tới localhost nên điện thoại khác không mở được.
+                Hãy mở trang quản trị bằng IP LAN hoặc đặt VITE_PUBLIC_URL thành
+                địa chỉ/domain mà khách truy cập được.
+              </p>
+            ) : null}
           </section>
         ) : null}
 

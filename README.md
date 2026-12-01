@@ -48,7 +48,8 @@ mở `http://localhost:5173`. Web có:
 - `/admin/analytics` - Biểu đồ thống kê lượt truy cập
 - `/map` - Bản đồ bảo tàng công khai
 
-Mặc định `VITE_DEMO_MODE=false`, web sẽ gọi API thật từ backend.
+Mặc định `VITE_DEMO_MODE=false`, web sẽ gọi API thật từ backend. Khi chạy dev,
+terminal in thêm mã QR của địa chỉ Network để quét mở web trên điện thoại.
 
 ```bash
 # 3. Mobile (terminal khác)
@@ -179,6 +180,7 @@ dung và xác nhận quyền sử dụng ảnh theo `backend/src/db/CONTENT-REVI
 | PostgreSQL báo `self-signed certificate in certificate chain` | Node.js không tin cậy chuỗi chứng chỉ TLS đang nhận được. Xác minh endpoint/certificate với Supabase hoặc quản trị mạng và cấu hình CA tin cậy đúng cách; không tắt xác minh TLS để né lỗi. |
 | Web báo lỗi tải dữ liệu | Kiểm tra `VITE_DEMO_MODE=false`. Khi chạy dev, để `VITE_API_URL` trống để Vite proxy `/api` sang `http://localhost:3000`; nếu backend ở máy khác, đặt `VITE_DEV_PROXY_TARGET`. Khởi động lại `npm run dev` sau khi đổi `.env.local`. |
 | `/admin/login` trả 401 | Đối chiếu `ADMIN_EMAIL`/`ADMIN_PASSWORD` từ secret store; chạy lại `npm run seed:admin` nếu chưa có tài khoản. |
+| Mã QR mở ra `localhost` trên điện thoại | Mở web bằng IP LAN (QR tự đổi theo origin hiện tại) hoặc đặt `VITE_PUBLIC_URL` thành địa chỉ/domain điện thoại truy cập được; khởi động lại Vite sau khi đổi. |
 | Điện thoại không mở được web local | Dùng IP LAN thay cho `localhost` khi mở web dev server từ điện thoại, mở firewall cho cổng tương ứng. Nếu web mở được nhưng danh sách hiện vật báo "Không thể kết nối máy chủ", xem mục **Mở web từ máy khác trong LAN** trong `web/README.md`. |
 | Điện thoại không mở được Expo / bản đồ mobile trống | Đảm bảo điện thoại và máy tính cùng Wi-Fi; mở firewall cho cổng 8081; dùng IP LAN (ví dụ `192.168.1.61`) thay cho `localhost` trong QR và `EXPO_PUBLIC_API_URL`; kiểm tra `EXPO_PUBLIC_DEMO_MODE` khi không có backend. |
 | Không nghe tiếng | Kiểm tra âm lượng và gói voice của hệ điều hành; thử Chrome/Edge. |

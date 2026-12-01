@@ -1,31 +1,29 @@
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
 import type { Language } from "../../../shared/types";
+import { isLoopbackHost, resolvePublicBaseUrl } from "../utils/publicUrl";
 
 interface ArtifactQrCodeProps {
   slug: string;
   title: string;
   language: Language;
 }
-function isLoopbackHost(hostname: string): boolean {
-  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
-}
 
 export function ArtifactQrCode({ slug, title, language }: ArtifactQrCodeProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const publicBase = useMemo(
+    () => resolvePublicBaseUrl(
+      import.meta.env.VITE_PUBLIC_URL, window.location.origin,
+    ),
+    [],
+  );
   const artifactUrl = useMemo(() => {
-    const configuredBase = import.meta.env.VITE_PUBLIC_URL?.trim();
-    const currentUrl = new URL(window.location.origin);
-    const configuredUrl = configuredBase ? new URL(configuredBase) : null;
-    const useCurrentOrigin = !configuredUrl ||
-      (isLoopbackHost(configuredUrl.hostname) && !isLoopbackHost(currentUrl.hostname));
-    const baseUrl = useCurrentOrigin ? currentUrl.origin : configuredUrl!.origin;
-    const url = new URL(`/artifacts/${encodeURIComponent(slug)}`, baseUrl);
+    const url = new URL(`/artifacts/${encodeURIComponent(slug)}`, publicBase.origin);
     url.searchParams.set("lang", language);
     return url.toString();
-  }, [language, slug]);
+  }, [language, publicBase.origin, slug]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -65,10 +63,9 @@ export function ArtifactQrCode({ slug, title, language }: ArtifactQrCodeProps) {
           <a href={artifactUrl}>{artifactUrl}</a>
           {requiresPublicHttps ? (
             <p className="artifact-qr-hint" role="note">
-              QR hiện chưa dùng domain HTTPS công khai. Không dùng mã này cho
-              khách hoặc để in. Hãy đặt VITE_PUBLIC_URL thành domain HTTPS
-              công khai; khi thử trong cùng Wi-Fi, dùng địa chỉ IP LAN của máy
-              tính.
+              {publicBase.source === "lan"
+                ? "QR đang dùng địa chỉ IP LAN, chỉ mở được khi điện thoại cùng Wi-Fi với máy chạy web. Để in hoặc phát cho khách, hãy đặt VITE_PUBLIC_URL thành domain HTTPS công khai."
+                : "QR hiện chưa dùng domain HTTPS công khai. Không dùng mã này cho khách hoặc để in. Hãy đặt VITE_PUBLIC_URL thành domain HTTPS công khai; khi thử trong cùng Wi-Fi, dùng địa chỉ IP LAN của máy tính."}
             </p>
           ) : null}
         </div>
