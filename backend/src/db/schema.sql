@@ -47,6 +47,20 @@ CREATE TABLE IF NOT EXISTS page_views (
 
 CREATE INDEX IF NOT EXISTS page_views_viewed_at_idx ON page_views (viewed_at);
 
+-- POI địa lý (GPS): service dùng Haversine để đếm POI trong bán kính.
+CREATE TABLE IF NOT EXISTS pois (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  latitude DOUBLE PRECISION NOT NULL CHECK (latitude BETWEEN -90 AND 90),
+  longitude DOUBLE PRECISION NOT NULL CHECK (longitude BETWEEN -180 AND 180),
+  radius_meters DOUBLE PRECISION NOT NULL DEFAULT 1000
+    CHECK (radius_meters > 0 AND radius_meters <= 100000),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS pois_latitude_longitude_idx ON pois (latitude, longitude);
+
 -- Bản đồ bảo tàng: hệ tọa độ cố định 1000 x 600 cho mỗi tầng.
 CREATE TABLE IF NOT EXISTS museum_floors (
   id                  TEXT PRIMARY KEY,

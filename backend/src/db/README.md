@@ -90,7 +90,13 @@ ORDER BY language_code;
 SELECT COUNT(*) AS zones FROM museum_zones;
 SELECT COUNT(*) AS placed_artifacts
 FROM artifacts WHERE zone_id IS NOT NULL AND map_x IS NOT NULL;
+SELECT COUNT(*) AS pois FROM pois;
 ```
+
+Bảng `pois` lưu tọa độ GPS (`latitude`, `longitude`) và `radius_meters` (mặc
+định 1000). Migration `migrate-2026-12-01-pois.sql` được `setup:supabase` áp dụng
+tự động cho database cũ. Việc đếm POI trong bán kính nằm ở service backend, dùng
+Haversine; không liên quan đến tọa độ sơ đồ `1000 × 600` của `artifacts`.
 
 Bộ dữ liệu mục tiêu: 25 mục đã xuất bản (14 hiện vật + 11 chủ đề trưng bày có ảnh được xác nhận quyền dùng),
 125 bản dịch (25 × 5 ngôn ngữ), 3 tầng/13 khu và 25 mục có tọa độ. Với analytics, kiểm tra bảng `page_views` tồn

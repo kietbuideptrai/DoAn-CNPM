@@ -146,7 +146,7 @@ async function resetDemoData(): Promise<void> {
   console.log("Đang xóa dữ liệu demo trên project Supabase đã đối chiếu...");
   try {
     await pool.query(
-      "TRUNCATE TABLE page_views, artifact_translations, artifacts, admin_users, museum_zones, museum_facilities, museum_entrances, museum_floors, schema_migrations RESTART IDENTITY CASCADE",
+      "TRUNCATE TABLE page_views, pois, artifact_translations, artifacts, admin_users, museum_zones, museum_facilities, museum_entrances, museum_floors, schema_migrations RESTART IDENTITY CASCADE",
     );
   } catch (error) {
     throw new Error(`Reset demo thất bại${errorCode(error)}`);

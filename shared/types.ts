@@ -25,6 +25,27 @@ export interface ApiError {
   message: string;
 }
 
+export interface Poi {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  radius_meters: number;
+  created_at: string;
+}
+
+export interface NearbyPoi extends Poi {
+  distance_meters: number;
+}
+
+export interface NearbyPoisResponse {
+  center: { latitude: number; longitude: number };
+  radius_meters: number;
+  count: number;
+  pois: NearbyPoi[];
+  excluded_id: string | null;
+}
+
 export type MuseumZoneKind = "gallery" | "lobby" | "walkway" | "service";
 
 export interface MuseumFloor {
